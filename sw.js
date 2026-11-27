@@ -1,9 +1,10 @@
-const CACHE_NAME = 'hub-v71';
+const CACHE_NAME = 'hub-v72';
 const ASSETS = [
   './',
   './index.html',
   './kid-fun-data.js',
   './manifest.json',
+  './play-manifest.json',
   './firebase-config.js',
   './favicon-32.png',
   './icons/apple-touch-icon.png',

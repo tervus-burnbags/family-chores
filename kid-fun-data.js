@@ -1047,3 +1047,357 @@ var KID_TRIVIA = [
   { question: "Which animal lays eggs and also has feathers?", choices: ["Chicken", "Cat", "Dog", "Shark"], answer: 0 },
   { question: "What does a thermometer measure?", choices: ["Time", "Weight", "Temperature", "Distance"], answer: 2 }
 ];
+
+// Trivia for the littlest players (about ages 2–3): a grown-up reads it out,
+// the child taps a picture.
+var KID_TRIVIA_TINY = [
+  { question: "Which one is a dog?", choices: ["🐶", "🐱", "🐟"], answer: 0 },
+  { question: "Which one is a cat?", choices: ["🐮", "🐱", "🐸"], answer: 1 },
+  { question: "What does a cow say?", choices: ["Woof", "Quack", "Moo"], answer: 2 },
+  { question: "What does a duck say?", choices: ["Quack", "Moo", "Baa"], answer: 0 },
+  { question: "What does a dog say?", choices: ["Oink", "Woof", "Tweet"], answer: 1 },
+  { question: "Which one is a fish?", choices: ["🐟", "🐦", "🐴"], answer: 0 },
+  { question: "Which one is a banana?", choices: ["🍎", "🍌", "🍇"], answer: 1 },
+  { question: "Which one is an apple?", choices: ["🍎", "🥕", "🍌"], answer: 0 },
+  { question: "Which one is red?", choices: ["🟦", "🟥", "🟩"], answer: 1 },
+  { question: "Which one is blue?", choices: ["🟦", "🟨", "🟥"], answer: 0 },
+  { question: "Which one is yellow?", choices: ["🟩", "🟦", "🟨"], answer: 2 },
+  { question: "Which one is green?", choices: ["🟥", "🟩", "🟨"], answer: 1 },
+  { question: "Which one is a circle?", choices: ["🔺", "⬛", "⚪"], answer: 2 },
+  { question: "Which one is a star?", choices: ["⭐", "🔵", "🟥"], answer: 0 },
+  { question: "Which one is a heart?", choices: ["⭐", "❤️", "🔺"], answer: 1 },
+  { question: "Which one is a car?", choices: ["🚗", "🐻", "🍪"], answer: 0 },
+  { question: "Which one is a ball?", choices: ["🧦", "⚽", "🍌"], answer: 1 },
+  { question: "Which one do we sleep in?", choices: ["🛏️", "🚗", "🛁"], answer: 0 },
+  { question: "Which one do we wear on our feet?", choices: ["🎩", "👟", "🧤"], answer: 1 },
+  { question: "Which one is the sun?", choices: ["🌙", "☀️", "⭐"], answer: 1 },
+  { question: "Which one is a baby?", choices: ["👶", "🐘", "🌳"], answer: 0 },
+  { question: "Which one can fly?", choices: ["🐦", "🐢", "🐟"], answer: 0 },
+  { question: "Which one says \"oink\"?", choices: ["🐷", "🐶", "🐔"], answer: 0 },
+  { question: "Which one says \"baa\"?", choices: ["🐴", "🐑", "🐸"], answer: 1 },
+  { question: "Which one says \"roar\"?", choices: ["🐰", "🐥", "🦁"], answer: 2 },
+  { question: "Which one is big?", choices: ["🐜", "🐘", "🐭"], answer: 1 },
+  { question: "Which one is a tree?", choices: ["🌳", "🏠", "🚂"], answer: 0 },
+  { question: "Which one is a train?", choices: ["🚂", "✈️", "🚲"], answer: 0 },
+  { question: "Which one do we eat with?", choices: ["🥄", "🧸", "🎈"], answer: 0 },
+  { question: "How many? 🍎", choices: ["1", "2", "3"], answer: 0 },
+  { question: "How many? 🐥🐥", choices: ["1", "2", "3"], answer: 1 }
+];
+
+// Trivia for about ages 4–5: short questions, three choices.
+var KID_TRIVIA_LITTLE = [
+  { question: "How many legs does a dog have?", choices: ["2", "4", "6"], answer: 1 },
+  { question: "What color is the sky on a sunny day?", choices: ["Green", "Blue", "Purple"], answer: 1 },
+  { question: "What color is a banana?", choices: ["Yellow", "Red", "Blue"], answer: 0 },
+  { question: "What do you get when you mix red and yellow?", choices: ["Orange", "Green", "Pink"], answer: 0 },
+  { question: "Which animal says \"hoot\"?", choices: ["Owl", "Cow", "Pig"], answer: 0 },
+  { question: "Where does a fish live?", choices: ["In a tree", "In water", "In the sand"], answer: 1 },
+  { question: "How many wheels does a bike have?", choices: ["2", "3", "4"], answer: 0 },
+  { question: "How many wheels does a car have?", choices: ["2", "3", "4"], answer: 2 },
+  { question: "What comes after 5?", choices: ["4", "6", "8"], answer: 1 },
+  { question: "What comes after 9?", choices: ["10", "8", "11"], answer: 0 },
+  { question: "How many sides does a triangle have?", choices: ["3", "4", "5"], answer: 0 },
+  { question: "What shape is a pizza?", choices: ["Square", "Circle", "Triangle"], answer: 1 },
+  { question: "What do you wear when it rains?", choices: ["Raincoat", "Swimsuit", "Sunglasses"], answer: 0 },
+  { question: "When do we see the moon?", choices: ["At night", "At lunch", "Never"], answer: 0 },
+  { question: "What is a baby cat called?", choices: ["Puppy", "Kitten", "Calf"], answer: 1 },
+  { question: "What is a baby dog called?", choices: ["Puppy", "Chick", "Lamb"], answer: 0 },
+  { question: "Which one is a fruit?", choices: ["Carrot", "Apple", "Bread"], answer: 1 },
+  { question: "Which one is a vegetable?", choices: ["Carrot", "Cookie", "Grape"], answer: 0 },
+  { question: "What do cows give us to drink?", choices: ["Juice", "Milk", "Water"], answer: 1 },
+  { question: "What do bees make?", choices: ["Honey", "Milk", "Bread"], answer: 0 },
+  { question: "Which animal has a long trunk?", choices: ["Giraffe", "Elephant", "Zebra"], answer: 1 },
+  { question: "Which animal has a very long neck?", choices: ["Giraffe", "Pig", "Frog"], answer: 0 },
+  { question: "What is cold and falls from the sky in winter?", choices: ["Snow", "Sand", "Leaves"], answer: 0 },
+  { question: "What do plants need to grow?", choices: ["Water", "Candy", "Toys"], answer: 0 },
+  { question: "How many fingers are on one hand?", choices: ["4", "5", "10"], answer: 1 },
+  { question: "What do you brush every morning and night?", choices: ["Your teeth", "Your shoes", "The dog"], answer: 0 },
+  { question: "Which one can hop?", choices: ["Snake", "Fish", "Kangaroo"], answer: 2 },
+  { question: "What letter does \"ball\" start with?", choices: ["B", "D", "P"], answer: 0 },
+  { question: "What letter does \"cat\" start with?", choices: ["K", "C", "S"], answer: 1 },
+  { question: "What is 1 + 1?", choices: ["1", "2", "3"], answer: 1 },
+  { question: "What is 2 + 2?", choices: ["3", "4", "5"], answer: 1 },
+  { question: "Which is bigger, 3 or 7?", choices: ["3", "7", "Same"], answer: 1 },
+  { question: "Which season is the hottest?", choices: ["Summer", "Winter", "Fall"], answer: 0 },
+  { question: "Where do penguins live?", choices: ["Where it's icy", "In the desert", "In the jungle"], answer: 0 },
+  { question: "What do firefighters put out?", choices: ["Fires", "Lights", "Cats"], answer: 0 }
+];
+
+// More ages 4–5 questions.
+KID_TRIVIA_LITTLE = KID_TRIVIA_LITTLE.concat([
+  { question: "How many eyes do you have?", choices: ["1", "2", "3"], answer: 1 },
+  { question: "What color is grass?", choices: ["Green", "Orange", "Pink"], answer: 0 },
+  { question: "What do you use to see?", choices: ["Your ears", "Your eyes", "Your nose"], answer: 1 },
+  { question: "What do you use to smell?", choices: ["Your nose", "Your toes", "Your elbows"], answer: 0 },
+  { question: "Which one is a bird?", choices: ["Robin", "Horse", "Turtle"], answer: 0 },
+  { question: "What is a baby chicken called?", choices: ["Chick", "Cub", "Kitten"], answer: 0 },
+  { question: "What is a baby sheep called?", choices: ["Puppy", "Lamb", "Calf"], answer: 1 },
+  { question: "What do you call the house a bird makes?", choices: ["A nest", "A den", "A barn"], answer: 0 },
+  { question: "What do frogs say?", choices: ["Ribbit", "Moo", "Meow"], answer: 0 },
+  { question: "Which one is a color of the rainbow?", choices: ["Brown", "Purple", "Gray"], answer: 1 },
+  { question: "What comes after Monday?", choices: ["Sunday", "Tuesday", "Friday"], answer: 1 },
+  { question: "How many days are in a weekend?", choices: ["2", "5", "7"], answer: 0 },
+  { question: "Which one goes on your hand?", choices: ["A mitten", "A boot", "A hat"], answer: 0 },
+  { question: "Which slow animal carries its house on its back?", choices: ["Turtle", "Rabbit", "Mouse"], answer: 0 },
+  { question: "What is 3 + 1?", choices: ["3", "4", "5"], answer: 1 },
+  { question: "What is 5 − 1?", choices: ["4", "5", "6"], answer: 0 },
+  { question: "Which shape has 4 sides that are all the same?", choices: ["Circle", "Square", "Triangle"], answer: 1 },
+  { question: "What do you call the yellow part of an egg?", choices: ["The yolk", "The shell", "The crust"], answer: 0 },
+  { question: "Where does a bear sleep all winter?", choices: ["In a den", "In a car", "In a pool"], answer: 0 },
+  { question: "What letter does \"sun\" start with?", choices: ["S", "Z", "C"], answer: 0 }
+]);
+
+// Ages 6+: a newer set that comes up before the older KID_TRIVIA questions.
+var KID_TRIVIA_BIG = [
+  { question: "How many legs does a spider have?", choices: ["6", "8", "10", "4"], answer: 1 },
+  { question: "How many wings does a butterfly have?", choices: ["2", "4", "6", "8"], answer: 1 },
+  { question: "What is the biggest animal that has ever lived?", choices: ["Elephant", "T. rex", "Blue whale", "Giraffe"], answer: 2 },
+  { question: "What is the fastest land animal?", choices: ["Cheetah", "Horse", "Lion", "Ostrich"], answer: 0 },
+  { question: "Which planet is called the Red Planet?", choices: ["Venus", "Mars", "Saturn", "Neptune"], answer: 1 },
+  { question: "Which planet has big rings around it?", choices: ["Mars", "Earth", "Saturn", "Mercury"], answer: 2 },
+  { question: "What is the closest star to Earth?", choices: ["The Moon", "The Sun", "The North Star", "Mars"], answer: 1 },
+  { question: "What do you call an animal that eats only plants?", choices: ["Herbivore", "Carnivore", "Dinosaur", "Predator"], answer: 0 },
+  { question: "How many months are in a year?", choices: ["10", "12", "7", "52"], answer: 1 },
+  { question: "Which month has Halloween?", choices: ["September", "October", "November", "December"], answer: 1 },
+  { question: "Which month comes first in the year?", choices: ["December", "March", "January", "June"], answer: 2 },
+  { question: "What do you call a baby kangaroo?", choices: ["A joey", "A cub", "A kit", "A pup"], answer: 0 },
+  { question: "What do you call a baby frog?", choices: ["A chick", "A tadpole", "A calf", "A fawn"], answer: 1 },
+  { question: "What do pandas mostly eat?", choices: ["Fish", "Bamboo", "Bananas", "Grass"], answer: 1 },
+  { question: "Which animal is known for changing its color?", choices: ["Chameleon", "Rabbit", "Penguin", "Cow"], answer: 0 },
+  { question: "Which bird cannot fly?", choices: ["Eagle", "Penguin", "Robin", "Parrot"], answer: 1 },
+  { question: "What do you call a group of fish swimming together?", choices: ["A school", "A herd", "A flock", "A pack"], answer: 0 },
+  { question: "How many teeth does a grown-up usually have?", choices: ["20", "32", "50", "12"], answer: 1 },
+  { question: "What part of your body pumps blood?", choices: ["Lungs", "Brain", "Heart", "Stomach"], answer: 2 },
+  { question: "What do your lungs help you do?", choices: ["Breathe", "See", "Hear", "Taste"], answer: 0 },
+  { question: "What is 7 + 3?", choices: ["9", "10", "11", "12"], answer: 1 },
+  { question: "What is 12 − 5?", choices: ["6", "7", "8", "9"], answer: 1 },
+  { question: "What is 5 + 5 + 5?", choices: ["10", "15", "20", "25"], answer: 1 },
+  { question: "How many cents are in a dollar?", choices: ["10", "50", "100", "1,000"], answer: 2 },
+  { question: "How many minutes are in an hour?", choices: ["30", "60", "100", "24"], answer: 1 },
+  { question: "What do you call a shape with 5 sides?", choices: ["Hexagon", "Octagon", "Pentagon", "Square"], answer: 2 },
+  { question: "What shape is a stop sign?", choices: ["Circle", "Triangle", "Octagon", "Square"], answer: 2 },
+  { question: "What do you get when you mix blue and yellow?", choices: ["Purple", "Green", "Orange", "Brown"], answer: 1 },
+  { question: "What do you get when you mix red and blue?", choices: ["Purple", "Green", "Orange", "Pink"], answer: 0 },
+  { question: "What is the opposite of \"hot\"?", choices: ["Warm", "Cold", "Wet", "Soft"], answer: 1 },
+  { question: "Which word rhymes with \"cat\"?", choices: ["Dog", "Hat", "Cup", "Sun"], answer: 1 },
+  { question: "How many letters are in the alphabet?", choices: ["24", "26", "28", "30"], answer: 1 },
+  { question: "Which letter is a vowel?", choices: ["B", "T", "E", "M"], answer: 2 },
+  { question: "What is water called when it turns into a gas?", choices: ["Ice", "Steam", "Snow", "Sand"], answer: 1 },
+  { question: "What do plants take in from the sun?", choices: ["Light", "Sound", "Wind", "Rocks"], answer: 0 },
+  { question: "What part of a plant is under the ground?", choices: ["Leaves", "Roots", "Petals", "Fruit"], answer: 1 },
+  { question: "What is the hottest planet?", choices: ["Mercury", "Venus", "Mars", "Jupiter"], answer: 1 },
+  { question: "What is the biggest planet?", choices: ["Earth", "Saturn", "Jupiter", "Neptune"], answer: 2 },
+  { question: "Who was the first person to walk on the Moon?", choices: ["Neil Armstrong", "George Washington", "Abraham Lincoln", "Albert Einstein"], answer: 0 },
+  { question: "Who was the first president of the United States?", choices: ["Abraham Lincoln", "George Washington", "Thomas Jefferson", "John Adams"], answer: 1 },
+  { question: "How many stars are on the U.S. flag?", choices: ["13", "48", "50", "52"], answer: 2 },
+  { question: "What is the capital of the United States?", choices: ["New York City", "Washington, D.C.", "Los Angeles", "Chicago"], answer: 1 },
+  { question: "Which ocean is on the east coast of the United States?", choices: ["Pacific", "Atlantic", "Arctic", "Indian"], answer: 1 },
+  { question: "Which dinosaur had three horns on its face?", choices: ["T. rex", "Stegosaurus", "Triceratops", "Brachiosaurus"], answer: 2 },
+  { question: "Which dinosaur had a very long neck?", choices: ["Brachiosaurus", "T. rex", "Velociraptor", "Triceratops"], answer: 0 },
+  { question: "What do you call a scientist who studies dinosaurs?", choices: ["Astronaut", "Paleontologist", "Chef", "Pilot"], answer: 1 },
+  { question: "What does a caterpillar make before it becomes a butterfly?", choices: ["A nest", "A chrysalis", "A web", "A shell"], answer: 1 },
+  { question: "How many players from one soccer team are on the field?", choices: ["5", "9", "11", "15"], answer: 2 },
+  { question: "In which sport do you score a touchdown?", choices: ["Soccer", "Football", "Basketball", "Tennis"], answer: 1 },
+  { question: "In basketball, how many points is a shot from behind the long line?", choices: ["1", "2", "3", "6"], answer: 2 },
+  { question: "What do you call little balls of ice that fall in a storm?", choices: ["Hail", "Fog", "Dew", "Mist"], answer: 0 },
+  { question: "What do we call a person who flies a plane?", choices: ["Captain", "Pilot", "Driver", "Sailor"], answer: 1 },
+  { question: "Which instrument has black and white keys?", choices: ["Guitar", "Drum", "Piano", "Flute"], answer: 2 },
+  { question: "How many strings does a regular guitar have?", choices: ["4", "6", "8", "10"], answer: 1 },
+  { question: "What is the tallest animal?", choices: ["Elephant", "Giraffe", "Camel", "Horse"], answer: 1 },
+  { question: "Which animal has black and white stripes?", choices: ["Zebra", "Leopard", "Panda", "Skunk"], answer: 0 },
+  { question: "What is a group of wolves called?", choices: ["A herd", "A pack", "A school", "A flock"], answer: 1 },
+  { question: "Which sense do you use with your tongue?", choices: ["Hearing", "Taste", "Touch", "Sight"], answer: 1 },
+  { question: "How many is a dozen?", choices: ["10", "12", "20", "6"], answer: 1 },
+  { question: "What is 10 + 10 + 10?", choices: ["20", "30", "40", "100"], answer: 1 }
+];
+
+// Shows the kids love: Bluey, Gabby's Dollhouse, Full House.
+var KID_TRIVIA_SHOWS = [
+  { question: "Bluey: What kind of dog is Bluey?", choices: ["Poodle", "Blue Heeler", "Beagle", "Bulldog"], answer: 1 },
+  { question: "Bluey: What is the name of Bluey's little sister?", choices: ["Bingo", "Muffin", "Chloe", "Socks"], answer: 0 },
+  { question: "Bluey: What is Bluey's dad's name?", choices: ["Stripe", "Bandit", "Lucky", "Rad"], answer: 1 },
+  { question: "Bluey: What is Bluey's mum's name?", choices: ["Trixie", "Calypso", "Chilli", "Janet"], answer: 2 },
+  { question: "Bluey: What color is Bingo?", choices: ["Blue", "Red", "Green", "White"], answer: 1 },
+  { question: "Bluey: What country does Bluey live in?", choices: ["America", "England", "Australia", "Canada"], answer: 2 },
+  { question: "Bluey: In \"Floor is Lava\", what do they pretend the floor is?", choices: ["Water", "Lava", "Ice", "Jelly"], answer: 1 },
+  { question: "Bluey: What do they keep up in the air in \"Keepy Uppy\"?", choices: ["A ball", "A kite", "A balloon", "A feather"], answer: 2 },
+  { question: "Bluey: Who is Bluey's teacher at Kindy?", choices: ["Calypso", "Chilli", "Trixie", "Nana"], answer: 0 },
+  { question: "Bluey: Who is Bluey's wild little cousin?", choices: ["Muffin", "Lucky", "Honey", "Coco"], answer: 0 },
+  { question: "Bluey: Who is Bandit's brother?", choices: ["Lucky", "Stripe", "Pat", "Jack"], answer: 1 },
+  { question: "Bluey: What are the two grannies called in \"Grannies\"?", choices: ["Rita and Janet", "Anna and Elsa", "Bingo and Bluey", "Muffin and Socks"], answer: 0 },
+  { question: "Gabby's Dollhouse: Pandy Paws is half cat and half what?", choices: ["Puppy", "Panda", "Bunny", "Bear"], answer: 1 },
+  { question: "Gabby's Dollhouse: What does Gabby wear to shrink down?", choices: ["A magic hat", "Cat ears", "Wings", "A crown"], answer: 1 },
+  { question: "Gabby's Dollhouse: Cakey Cat is part cat and part what?", choices: ["Cupcake", "Pizza", "Cookie", "Pancake"], answer: 0 },
+  { question: "Gabby's Dollhouse: Which cat is a mermaid?", choices: ["DJ Catnip", "MerCat", "Kitty Fairy", "CatRat"], answer: 1 },
+  { question: "Gabby's Dollhouse: Which cat loves to play music?", choices: ["DJ Catnip", "Pillow Cat", "Cakey Cat", "Baby Box"], answer: 0 },
+  { question: "Gabby's Dollhouse: Which cat has fairy wings and loves the garden?", choices: ["MerCat", "Kitty Fairy", "Carlita", "Pandy Paws"], answer: 1 },
+  { question: "Gabby's Dollhouse: Baby Box is a cat made out of what?", choices: ["A box", "A pillow", "A car", "A cake"], answer: 0 },
+  { question: "Gabby's Dollhouse: Carlita is part cat and part what?", choices: ["Boat", "Car", "Train", "Plane"], answer: 1 },
+  { question: "Gabby's Dollhouse: CatRat is part cat and part what?", choices: ["Rat", "Rabbit", "Raccoon", "Robot"], answer: 0 },
+  { question: "Gabby's Dollhouse: Where does Pillow Cat hang out?", choices: ["The kitchen", "The bedroom", "The garden", "The bathroom"], answer: 1 },
+  { question: "Full House: What is the youngest Tanner sister's name?", choices: ["D.J.", "Stephanie", "Michelle", "Becky"], answer: 2 },
+  { question: "Full House: Who says \"You got it, dude!\"?", choices: ["Michelle", "Joey", "D.J.", "Danny"], answer: 0 },
+  { question: "Full House: Who says \"How rude!\"?", choices: ["Becky", "Stephanie", "Michelle", "Kimmy"], answer: 1 },
+  { question: "Full House: Who is the oldest Tanner sister?", choices: ["Stephanie", "Michelle", "D.J.", "Kimmy"], answer: 2 },
+  { question: "Full House: What is the girls' dad's name?", choices: ["Danny", "Jesse", "Joey", "Bob"], answer: 0 },
+  { question: "Full House: Which uncle loves Elvis and plays guitar?", choices: ["Uncle Joey", "Uncle Jesse", "Uncle Danny", "Uncle Bob"], answer: 1 },
+  { question: "Full House: Who loves telling jokes and doing funny voices?", choices: ["Joey", "Danny", "Becky", "D.J."], answer: 0 },
+  { question: "Full House: What is the name of the family dog?", choices: ["Comet", "Rover", "Buddy", "Max"], answer: 0 },
+  { question: "Full House: What city does the Tanner family live in?", choices: ["New York", "San Francisco", "Chicago", "Miami"], answer: 1 },
+  { question: "Full House: What are Uncle Jesse's twin boys named?", choices: ["Nicky and Alex", "Bob and Bill", "Sam and Max", "Joey and Danny"], answer: 0 },
+  { question: "Full House: Who is Uncle Jesse married to?", choices: ["Aunt Becky", "Aunt Kimmy", "Aunt Vicky", "Aunt Rita"], answer: 0 },
+  { question: "Full House: What kind of dog is Comet?", choices: ["Golden retriever", "Poodle", "Dalmatian", "Chihuahua"], answer: 0 }
+];
+
+// Pokémon, for Declan.
+var KID_TRIVIA_POKEMON = [
+  { question: "What color is Pikachu?", choices: ["Yellow", "Blue", "Green"], answer: 0 },
+  { question: "What type of Pokémon is Pikachu?", choices: ["Fire", "Electric", "Water"], answer: 1 },
+  { question: "What does Pikachu say?", choices: ["Pika pika", "Woof woof", "Char char"], answer: 0 },
+  { question: "What shape is Pikachu's tail?", choices: ["A lightning bolt", "A circle", "A heart"], answer: 0 },
+  { question: "Who is Ash's best Pokémon friend?", choices: ["Pikachu", "Snorlax", "Psyduck"], answer: 0 },
+  { question: "What do you use to catch a Pokémon?", choices: ["A Poké Ball", "A net", "A box"], answer: 0 },
+  { question: "What type of Pokémon is Charmander?", choices: ["Water", "Grass", "Fire"], answer: 2 },
+  { question: "What is on the end of Charmander's tail?", choices: ["A flame", "A leaf", "A bubble"], answer: 0 },
+  { question: "What type of Pokémon is Squirtle?", choices: ["Water", "Fire", "Electric"], answer: 0 },
+  { question: "Squirtle looks like which animal?", choices: ["A turtle", "A cat", "A bird"], answer: 0 },
+  { question: "What type of Pokémon is Bulbasaur?", choices: ["Grass", "Fire", "Ice"], answer: 0 },
+  { question: "What grows on Bulbasaur's back?", choices: ["A plant bulb", "A shell", "Wings"], answer: 0 },
+  { question: "What does Pikachu evolve into?", choices: ["Raichu", "Charizard", "Eevee"], answer: 0 },
+  { question: "Which Pokémon sings a song that makes everyone fall asleep?", choices: ["Jigglypuff", "Pikachu", "Squirtle"], answer: 0 },
+  { question: "What color is Jigglypuff?", choices: ["Pink", "Black", "Orange"], answer: 0 },
+  { question: "Which big Pokémon loves to sleep and eat?", choices: ["Snorlax", "Pikachu", "Togepi"], answer: 0 },
+  { question: "Which Pokémon is a yellow duck that gets headaches?", choices: ["Psyduck", "Pikachu", "Meowth"], answer: 0 },
+  { question: "Which Pokémon is a cat that can talk?", choices: ["Meowth", "Eevee", "Charmander"], answer: 0 },
+  { question: "Charmander grows up into which big dragon?", choices: ["Charizard", "Snorlax", "Squirtle"], answer: 0 },
+  { question: "Which Pokémon hatched out of an egg and still wears its shell?", choices: ["Togepi", "Pikachu", "Snorlax"], answer: 0 },
+  { question: "Magikarp is a Pokémon that looks like a what?", choices: ["Fish", "Bird", "Dog"], answer: 0 },
+  { question: "Which Pokémon can turn into lots of different Pokémon?", choices: ["Eevee", "Snorlax", "Psyduck"], answer: 0 },
+  { question: "What color is Squirtle?", choices: ["Blue", "Red", "Yellow"], answer: 0 },
+  { question: "What color is Charmander?", choices: ["Orange", "Purple", "Green"], answer: 0 }
+];
+
+// Mad Libs for little ones (about ages 2–5): short stories, easy words,
+// a grown-up reads the question and types what they say.
+var KID_MADLIBS_LITTLE = [
+  {
+    title: "My Funny Pet",
+    blanks: [
+      { label: "animal", hint: "dog, frog, dinosaur" },
+      { label: "name", hint: "any name, like Bob" },
+      { label: "food", hint: "pizza, apples, cookies" },
+      { label: "sound", hint: "moo, beep, ha-ha" }
+    ],
+    story: "I have a pet {0} named {1}. My pet loves to eat {2}. When it is happy it says \"{3}!\""
+  },
+  {
+    title: "The Big Truck",
+    blanks: [
+      { label: "color", hint: "red, blue, sparkly" },
+      { label: "animal", hint: "cat, bear, duck" },
+      { label: "sound", hint: "honk, vroom, beep" },
+      { label: "place", hint: "the park, the moon, Pops' house" }
+    ],
+    story: "A big {0} truck drove down the road. A {1} was driving it! It went \"{2}, {2}!\" all the way to {3}."
+  },
+  {
+    title: "Bath Time",
+    blanks: [
+      { label: "toy", hint: "a duck, a car, a ball" },
+      { label: "color", hint: "green, pink, rainbow" },
+      { label: "body_part", hint: "toes, nose, belly" },
+      { label: "silly_word", hint: "splish, wobble, zoop" }
+    ],
+    story: "In the bath I play with my {0}. The bubbles are {1}! I wash my {2} and shout \"{3}!\""
+  },
+  {
+    title: "Snack Time",
+    blanks: [
+      { label: "food", hint: "crackers, grapes, cheese" },
+      { label: "number", hint: "2, 5, 100" },
+      { label: "animal", hint: "monkey, horse, shark" },
+      { label: "sound", hint: "yum, crunch, mmm" }
+    ],
+    story: "For snack I had {0}. I ate {1} of them! Then a {2} came and ate some too. \"{3}!\" said the {2}."
+  },
+  {
+    title: "At the Playground",
+    blanks: [
+      { label: "action", hint: "jump, spin, run" },
+      { label: "animal", hint: "bunny, lion, puppy" },
+      { label: "color", hint: "yellow, purple, orange" },
+      { label: "silly_word", hint: "wheee, boing, zoom" }
+    ],
+    story: "At the playground I like to {0}. I saw a {1} going down the {2} slide. It yelled \"{3}!\" all the way down."
+  },
+  {
+    title: "Bedtime",
+    blanks: [
+      { label: "toy", hint: "teddy bear, blanket, robot" },
+      { label: "animal", hint: "owl, kitty, elephant" },
+      { label: "sound", hint: "shhh, snore, la-la" },
+      { label: "food", hint: "pancakes, bananas, ice cream" }
+    ],
+    story: "At bedtime I hug my {0}. A sleepy {1} sings \"{2}\" to me. I dream about eating {3}."
+  },
+  {
+    title: "Dinosaur Day",
+    blanks: [
+      { label: "color", hint: "green, red, polka-dot" },
+      { label: "food", hint: "spaghetti, carrots, cake" },
+      { label: "sound", hint: "ROAR, stomp, squeak" },
+      { label: "person", hint: "Mom, Pops, a friend" }
+    ],
+    story: "A {0} dinosaur came to my house. It ate all the {1}! It said \"{2}!\" and gave {3} a big hug."
+  },
+  {
+    title: "Rainy Day",
+    blanks: [
+      { label: "clothing", hint: "boots, hat, socks" },
+      { label: "color", hint: "blue, gold, pink" },
+      { label: "animal", hint: "frog, worm, duck" },
+      { label: "action", hint: "splash, dance, hop" }
+    ],
+    story: "It was raining! I put on my {0} and my {1} raincoat. A {2} came out to {3} in the puddles with me."
+  },
+  {
+    title: "Birthday Party",
+    blanks: [
+      { label: "food", hint: "cake, tacos, popcorn" },
+      { label: "number", hint: "3, 10, a million" },
+      { label: "animal", hint: "giraffe, pig, unicorn" },
+      { label: "silly_word", hint: "hooray, bonk, yippee" }
+    ],
+    story: "At my birthday party we had {0} cake! There were {1} balloons. A {2} came to the party and everyone yelled \"{3}!\""
+  },
+  {
+    title: "A Trip to the Farm",
+    blanks: [
+      { label: "animal", hint: "cow, chicken, tiger" },
+      { label: "sound", hint: "oink, baa, beep beep" },
+      { label: "food", hint: "corn, hay, pickles" },
+      { label: "body_part", hint: "ears, feet, tail" }
+    ],
+    story: "We went to the farm. The {0} said \"{1}!\" It was eating {2}. It wiggled its {3} at me!"
+  },
+  {
+    title: "Space Rocket",
+    blanks: [
+      { label: "person", hint: "Dad, Bennie, a friend" },
+      { label: "color", hint: "silver, red, glow-in-the-dark" },
+      { label: "number", hint: "3, 10, 99" },
+      { label: "silly_word", hint: "blast off, zoom, kaboom" }
+    ],
+    story: "{0} and I built a {1} rocket. We counted down from {2}... \"{3}!\" Up, up to the moon!"
+  },
+  {
+    title: "Ice Cream Shop",
+    blanks: [
+      { label: "food", hint: "chocolate, broccoli, pickles" },
+      { label: "number", hint: "1, 4, 20" },
+      { label: "animal", hint: "penguin, dog, bear" },
+      { label: "sound", hint: "slurp, yum, burp" }
+    ],
+    story: "I got {0} ice cream with {1} scoops! A {2} wanted a lick. \"{3}!\" went the {2}."
+  }
+];

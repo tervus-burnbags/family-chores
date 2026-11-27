@@ -12,7 +12,30 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon-source.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script>
+    // Pops' link (?play=pops) opens the Fun games and nothing else: no family code,
+    // no Firebase sign-in, no other tabs. Scores and wins stay on his own phone.
+    window.GUEST_PLAY = new URLSearchParams(location.search).has('play');
+    if (window.GUEST_PLAY) {
+      document.documentElement.classList.add('guest-play');
+      document.title = "Pops' Games";
+      document.querySelector('link[rel="manifest"]').setAttribute('href', 'play-manifest.json');
+      var guestAppTitle = document.createElement('meta');
+      guestAppTitle.name = 'apple-mobile-web-app-title';
+      guestAppTitle.content = "Pops' Games";
+      document.head.appendChild(guestAppTitle);
+    }
+  </script>
   <style>
+    .guest-play .header-actions,
+    .guest-play #headerSettingsPanel,
+    .guest-play #familyLabel,
+    .guest-play #composer,
+    .guest-play #tabBar,
+    .guest-play #familyModal {
+      display: none !important;
+    }
+
     :root {
       --bg: #f4f7fb;
       --panel: #ffffff;
@@ -3366,8 +3389,7 @@
     }
 
     .ttt-status,
-    .c4-status,
-    .bs-status {
+    .c4-status {
       font-size: var(--font-sm);
       font-weight: 700;
       color: var(--muted);
@@ -3383,21 +3405,18 @@
     }
 
     .ttt-status strong,
-    .c4-status strong,
-    .bs-status strong {
+    .c4-status strong {
       color: var(--text);
     }
 
     .ttt-status .alex,
     .c4-status .red,
-    .bs-status .alex,
     .game-scoreboard .alex {
       color: var(--alex);
     }
 
     .ttt-status .louisa,
     .c4-status .yellow,
-    .bs-status .louisa,
     .game-scoreboard .louisa {
       color: var(--louisa);
     }
@@ -3847,100 +3866,6 @@
       font-weight: 700;
     }
 
-    .bs-grid-frame {
-      display: grid;
-      gap: 6px;
-    }
-
-    .bs-col-labels,
-    .bs-grid-row {
-      display: grid;
-      grid-template-columns: 22px repeat(10, minmax(0, 1fr));
-      gap: 6px;
-      align-items: center;
-    }
-
-    .bs-col-labels span,
-    .bs-row-label {
-      font-size: var(--font-xs);
-      font-weight: 800;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .bs-cell {
-      aspect-ratio: 1 / 1;
-      border: 1px solid rgba(100, 140, 180, 0.3);
-      border-radius: var(--radius-sm);
-      background: linear-gradient(180deg, #c7daf0, #a8c4e0);
-      color: var(--text);
-      cursor: pointer;
-      position: relative;
-      -webkit-tap-highlight-color: transparent;
-      width: 100%;
-    }
-
-    .bs-cell.ship {
-      background: linear-gradient(180deg, #6b7d94, #4a5c72);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-    }
-
-    .bs-cell.preview {
-      background: rgba(74, 144, 217, 0.3);
-      border-color: var(--alex);
-    }
-
-    .bs-cell.preview-invalid {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: #ef4444;
-    }
-
-    .bs-cell.hit::after,
-    .bs-cell.miss::after {
-      content: '';
-      position: absolute;
-      inset: 28%;
-      border-radius: 50%;
-    }
-
-    .bs-cell.hit::after {
-      background: var(--danger);
-      inset: 18%;
-      box-shadow: 0 0 6px rgba(214, 69, 69, 0.5);
-    }
-
-    .bs-cell.miss::after {
-      inset: 30%;
-      background: rgba(255, 255, 255, 0.95);
-      border: 2px solid rgba(60, 90, 130, 0.6);
-      box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
-    }
-
-    .bs-cell.sunk {
-      background: linear-gradient(180deg, #c0392b, #962d22);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
-    }
-
-    .bs-setup-meta,
-    .bs-legend {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: var(--font-sm);
-      color: var(--muted);
-    }
-
-    .bs-handoff {
-      text-align: center;
-      padding: 28px 18px;
-      display: grid;
-      gap: 12px;
-    }
-
-    .bs-handoff-icon {
-      font-size: 2rem;
-    }
-
     .fun-story {
       line-height: 1.7;
       font-size: var(--font-base);
@@ -3986,6 +3911,36 @@
       font-weight: 800;
       letter-spacing: 0.3rem;
       text-align: center;
+    }
+
+    .hangman-chunk {
+      display: inline-block;
+      white-space: nowrap;
+      margin: 0 0.6em;
+    }
+
+    .hangman-field {
+      display: grid;
+      gap: 4px;
+      margin: 10px 0;
+      font-size: var(--font-sm);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .hangman-field input {
+      font: inherit;
+      font-size: 16px;
+      padding: 12px;
+      border: 2px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .hangman-error {
+      color: var(--danger);
+      font-weight: 600;
     }
 
     .hangman-letters {
@@ -4138,6 +4093,68 @@
     .trivia-choice.dimmed {
       opacity: 0.45;
     }
+
+    .trivia-choices.picture {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .trivia-choices.picture .trivia-choice {
+      min-height: 96px;
+      font-size: 3rem;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .trivia-level {
+      margin: 4px 0 10px;
+    }
+
+    .solo-player-row .arcade-level-chips {
+      flex-wrap: wrap;
+    }
+
+    .math-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .math-timer {
+      font-size: var(--font-lg);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-problem {
+      font-size: 2.6rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 18px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .math-choice {
+      min-height: 72px;
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    .math-last {
+      text-align: center;
+      min-height: 1.4em;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .math-last.right { color: #15803d; }
+    .math-last.wrong { color: var(--danger); }
 
     .trivia-score {
       font-size: var(--font-sm);
@@ -5689,6 +5706,10 @@
       var tabs = elements.tabBar.querySelectorAll('.tab');
 
       function switchView(name) {
+        if (window.GUEST_PLAY) {
+          name = 'fun';
+          if (location.hash !== '#fun') history.replaceState(null, '', '#fun');
+        }
         if (!views[name]) name = 'bulletin';
         appShellState.settingsPanelOpen = false;
         appShellState.currentView = name;
@@ -6010,14 +6031,21 @@
     }
 
     setupRouter();
-    bindFamilyActions();
     registerServiceWorker();
+    if (window.GUEST_PLAY) {
+      // Games only: never sign in or touch the family database.
+      document.getElementById('headerTitle').textContent = "Pops' Games";
+      document.querySelector('.brand-icon').innerHTML = '&#127918;';
+      document.addEventListener('DOMContentLoaded', function () { window.switchView('fun'); });
+    } else {
+    bindFamilyActions();
     initFirebase().catch((error) => {
       console.error(error);
       var firebaseFailure = explainFirebaseError(error);
       elements.familyLabel.textContent = 'Firebase connection failed';
       addMessage('system', 'Firebase setup failed. Check your config and project settings.', firebaseFailure.code + ': ' + firebaseFailure.detail);
     });
+    }
   </script>
 
   <script>
@@ -8564,6 +8592,9 @@
         triviaScore: 0,
         triviaAnswered: false,
         triviaSelectedChoice: -1,
+        triviaPlayer: '',
+        math: null,
+        mathTimer: null,
         tttBoard: Array(9).fill(null),
         tttTurn: 'X',
         tttWinner: null,
@@ -8575,18 +8606,7 @@
         gamePlayers: { p1: 'Player 1', p2: 'Player 2' },
         mm: null,
         mmSize: 16,
-        arcade: null,
-        bsStarter: 'alex',
-        bsPhase: 'idle',
-        bsBoards: null,
-        bsTurn: 'alex',
-        bsOrientation: 'horizontal',
-        bsShipIndex: 0,
-        bsMessage: '',
-        bsWinner: null,
-        bsPreviewAnchor: null,
-        bsPreviewCells: [],
-        bsPreviewValid: false
+        arcade: null
       };
       var calendarCache = {
         familyId: null,
@@ -8646,15 +8666,9 @@
         return Array(6).fill(null).map(function () { return Array(7).fill(null); });
       }
 
-      function createEmptyBSBoards() {
-        return {
-          alex: { ships: [], attacks: [] },
-          louisa: { ships: [], attacks: [] }
-        };
-      }
-
       // Everyone who can be picked as a player: the parents, then each kid.
       function gameRoster() {
+        if (window.GUEST_PLAY) return ['Pops', 'Declan', 'Bennie', 'Alex', 'Louisa', 'Caroline'];
         var phase = runtime();
         var kids = (phase && phase.currentConfig && phase.currentConfig.kids) || {};
         var names = ['Dad', 'Mom'];
@@ -8667,6 +8681,7 @@
 
       function getDefaultGamePlayers() {
         var roster = gameRoster();
+        if (window.GUEST_PLAY) return { p1: roster[0], p2: roster[1] };
         var pool = roster.slice(2).concat(roster.slice(0, 2));
         return { p1: pool[0], p2: pool[1] };
       }
@@ -8779,20 +8794,11 @@
         '</div>';
       }
 
-      var BATTLESHIP_SIZE = 10;
-      var BATTLESHIP_SHIPS = [
-        { name: 'Carrier', size: 5 },
-        { name: 'Battleship', size: 4 },
-        { name: 'Cruiser', size: 3 },
-        { name: 'Destroyer', size: 3 },
-        { name: 'Sub', size: 2 }
-      ];
-
       function validateMadLibProgress(progress) {
         if (!progress || typeof progress !== 'object') return null;
         var templateIndex = Number(progress.templateIndex);
-        if (!Number.isInteger(templateIndex) || templateIndex < 0 || templateIndex >= KID_MADLIBS.length) return null;
-        var template = KID_MADLIBS[templateIndex];
+        if (!Number.isInteger(templateIndex) || templateIndex < 0 || templateIndex >= madLibList().length) return null;
+        var template = madLibList()[templateIndex];
         var answers = Array.isArray(progress.answers) ? progress.answers.slice(0, template.blanks.length) : [];
         while (answers.length < template.blanks.length) answers.push('');
         var currentBlank = Number(progress.currentBlank);
@@ -8823,9 +8829,10 @@
         }) : [];
         state.jokeShowStarred = false;
         state.starredJokeViewIndex = 0;
-        state.madLibIndex = Number(readFunState('madLibIndex', Math.floor(Math.random() * Math.max(1, KID_MADLIBS.length)))) || 0;
+        state.madLibDeck = readFunState('madLibDeck', '');
+        state.madLibIndex = Number(readFunState('madLibIndex', Math.floor(Math.random() * Math.max(1, madLibList().length)))) || 0;
         if (state.madLibIndex < 0) state.madLibIndex = 0;
-        state.madLibIndex = state.madLibIndex % KID_MADLIBS.length;
+        state.madLibIndex = state.madLibIndex % madLibList().length;
         var savedProgress = validateMadLibProgress(readFunState('madLibProgress', null));
         if (savedProgress && savedProgress.templateIndex === state.madLibIndex) {
           state.madLibProgress = savedProgress;
@@ -8850,16 +8857,6 @@
         state.mm = null;
         state.mmSize = [12, 16, 20].indexOf(Number(readFunState('mmSize', 16))) >= 0 ? Number(readFunState('mmSize', 16)) : 16;
         state.arcade = null;
-        state.bsPhase = 'idle';
-        state.bsBoards = createEmptyBSBoards();
-        state.bsTurn = 'alex';
-        state.bsOrientation = 'horizontal';
-        state.bsShipIndex = 0;
-        state.bsMessage = '';
-        state.bsWinner = null;
-        state.bsPreviewAnchor = null;
-        state.bsPreviewCells = [];
-        state.bsPreviewValid = false;
         state.funView = 'home';
       }
 
@@ -8878,8 +8875,45 @@
         return KID_JOKES[state.jokeIndex % KID_JOKES.length] || { setup: 'No joke loaded.', punchline: 'Try again.' };
       }
 
+      // Mad Libs by age: 4 and under get the short easy ones, 5 gets both, 6+ the originals.
+      function madLibDeckKey(name) {
+        var age = playerAge(name);
+        if (age !== null && age <= 4) return 'little';
+        if (age === 5) return 'mixed';
+        return 'big';
+      }
+
+      function madLibList() {
+        var little = Array.isArray(window.KID_MADLIBS_LITTLE) ? window.KID_MADLIBS_LITTLE : [];
+        var key = madLibDeckKey(currentTriviaPlayer());
+        if (key === 'little' && little.length) return little;
+        if (key === 'mixed') return little.concat(KID_MADLIBS);
+        return KID_MADLIBS;
+      }
+
+      // The saved story belongs to one deck; switching to a player with a different deck starts fresh.
+      function syncMadLibDeck() {
+        var key = madLibDeckKey(currentTriviaPlayer());
+        if (state.madLibDeck === key) return;
+        state.madLibDeck = key;
+        state.madLibIndex = Math.floor(Math.random() * madLibList().length);
+        state.madLibProgress = null;
+        writeFunState('madLibDeck', key);
+        saveMadLibState();
+      }
+
+      // One "who's playing" choice is shared by Trivia, Math Dash and Mad Libs.
+      function setSoloPlayer(name) {
+        if (gameRoster().indexOf(name) < 0) return false;
+        state.triviaPlayer = name;
+        writeFunState('triviaPlayer', name);
+        return true;
+      }
+
       function getCurrentMadLibTemplate() {
-        return KID_MADLIBS[state.madLibIndex % KID_MADLIBS.length] || { title: 'Mad Lib', blanks: [], story: '' };
+        syncMadLibDeck();
+        var list = madLibList();
+        return list[state.madLibIndex % list.length] || { title: 'Mad Lib', blanks: [], story: '' };
       }
 
       function ensureMadLibProgress() {
@@ -8929,7 +8963,7 @@
       }
 
       function nextMadLibTemplate() {
-        state.madLibIndex = randomIndex(KID_MADLIBS.length, state.madLibIndex);
+        state.madLibIndex = randomIndex(madLibList().length, state.madLibIndex);
         state.madLibProgress = null;
         saveMadLibState();
       }
@@ -8996,6 +9030,8 @@
           state.jokeShowStarred = false;
         }
         if (ARCADE_GAMES[activityId]) resetArcade(activityId);
+        if (activityId === 'math') resetMath();
+        if (activityId === 'trivia' && state.triviaFor !== currentTriviaPlayer()) startTrivia();
         state.funView = activityId || 'home';
         renderFun().catch(function (error) { console.error(error); });
       }
@@ -9009,8 +9045,11 @@
 
       var HANGMAN_MAX_WRONG = 6;
 
+      var HANGMAN_MAX_LENGTH = 40;
+
       function startHangman() {
         if (!Array.isArray(HANGMAN_WORDS) || !HANGMAN_WORDS.length) return;
+        state.hangmanSetup = false;
         state.hangmanState = {
           wordIndex: Math.floor(Math.random() * HANGMAN_WORDS.length),
           guessedLetters: [],
@@ -9019,15 +9058,57 @@
         writeFunState('hangmanState', state.hangmanState);
       }
 
+      // Two players: p1 types a secret word or phrase, p2 guesses it.
+      function normalizeHangmanPhrase(value) {
+        return String(value || '').toUpperCase().replace(/\s+/g, ' ').trim().slice(0, HANGMAN_MAX_LENGTH);
+      }
+
+      function startHangmanTwoPlayer() {
+        var draft = state.hangmanDraft || {};
+        var word = normalizeHangmanPhrase(draft.word);
+        if (!/[A-Z]/.test(word)) {
+          state.hangmanError = 'Type a word or phrase first.';
+          return;
+        }
+        state.hangmanError = '';
+        state.hangmanSetup = false;
+        state.hangmanDraft = { word: '', hint: '' };
+        state.hangmanState = {
+          custom: {
+            word: word,
+            hint: String(draft.hint || '').trim().slice(0, 40),
+            setter: state.gamePlayers.p1,
+            guesser: state.gamePlayers.p2
+          },
+          guessedLetters: [],
+          wrongCount: 0
+        };
+        writeFunState('hangmanState', state.hangmanState);
+      }
+
+      function hangmanEntry() {
+        var hs = state.hangmanState;
+        if (!hs) return { word: '', category: '' };
+        if (hs.custom) return { word: hs.custom.word, category: hs.custom.hint };
+        return HANGMAN_WORDS[hs.wordIndex] || { word: '', category: 'Thing' };
+      }
+
+      function isHangmanLetter(ch) {
+        return ch >= 'A' && ch <= 'Z';
+      }
+
       function guessHangmanLetter(letter) {
         var hs = state.hangmanState;
-        if (!hs) return;
+        if (!hs || isHangmanWon() || isHangmanLost()) return;
         var nextLetter = String(letter || '').toUpperCase();
         if (!nextLetter || hs.guessedLetters.indexOf(nextLetter) >= 0) return;
         hs.guessedLetters.push(nextLetter);
-        var entry = HANGMAN_WORDS[hs.wordIndex];
-        if (entry && String(entry.word || '').indexOf(nextLetter) < 0) {
+        if (String(hangmanEntry().word || '').indexOf(nextLetter) < 0) {
           hs.wrongCount += 1;
+        }
+        if (hs.custom && (isHangmanWon() || isHangmanLost())) {
+          var names = [hs.custom.setter, hs.custom.guesser];
+          recordMatchupWin('hangman', isHangmanWon() ? hs.custom.guesser : hs.custom.setter, names);
         }
         writeFunState('hangmanState', hs);
       }
@@ -9035,25 +9116,27 @@
       function isHangmanWon() {
         var hs = state.hangmanState;
         if (!hs) return false;
-        var entry = HANGMAN_WORDS[hs.wordIndex];
-        var word = String(entry && entry.word || '');
+        var word = String(hangmanEntry().word || '');
         for (var i = 0; i < word.length; i += 1) {
-          if (hs.guessedLetters.indexOf(word[i]) < 0) return false;
+          if (isHangmanLetter(word[i]) && hs.guessedLetters.indexOf(word[i]) < 0) return false;
         }
-        return Boolean(word);
+        return /[A-Z]/.test(word);
       }
 
       function isHangmanLost() {
         return Boolean(state.hangmanState && state.hangmanState.wrongCount >= HANGMAN_MAX_WRONG);
       }
 
+      // Each word stays on one line; spaces and punctuation show from the start.
       function getHangmanDisplay() {
         var hs = state.hangmanState;
         if (!hs) return '';
-        var entry = HANGMAN_WORDS[hs.wordIndex] || { word: '' };
-        return String(entry.word || '').split('').map(function (ch) {
-          return hs.guessedLetters.indexOf(ch) >= 0 ? ch : '_';
-        }).join(' ');
+        return String(hangmanEntry().word || '').split(' ').map(function (part) {
+          return '<span class="hangman-chunk">' + part.split('').map(function (ch) {
+            if (!isHangmanLetter(ch)) return escapeBulletinHtml(ch);
+            return hs.guessedLetters.indexOf(ch) >= 0 ? ch : '_';
+          }).join(' ') + '</span>';
+        }).join('');
       }
 
       function renderHangmanFigure(wrongCount) {
@@ -9072,9 +9155,98 @@
         return '<svg viewBox="0 0 120 140" class="hangman-figure">' + gallows + parts.slice(0, wrongCount).join('') + '</svg>';
       }
 
+      // Kids' ages as of AGES_AS_OF; each year after that adds one, so the
+      // question levels grow with them. Anyone not listed counts as 6+.
+      var AGES_AS_OF = '2026-11-26';
+      var KID_AGES = { Alex: 7, Louisa: 5, Declan: 4, Bennie: 2 };
+
+      function playerAge(name) {
+        if (!Object.prototype.hasOwnProperty.call(KID_AGES, name)) return null;
+        var years = Math.floor((Date.now() - Date.parse(AGES_AS_OF)) / (365.25 * 86400000));
+        return KID_AGES[name] + Math.max(0, years);
+      }
+
+      // Each player's trivia mix. "fresh" questions come up first; "classic"
+      // (the original set the kids have played a lot) only once those run out.
+      function triviaDeck(name) {
+        function list(value) { return Array.isArray(value) ? value : []; }
+        var tiny = list(window.KID_TRIVIA_TINY), little = list(window.KID_TRIVIA_LITTLE);
+        var big = list(window.KID_TRIVIA_BIG), shows = list(window.KID_TRIVIA_SHOWS);
+        var pokemon = list(window.KID_TRIVIA_POKEMON), classic = list(window.KID_TRIVIA);
+        if (name === 'Declan') return { label: 'Pokémon + ages 4–5', fresh: pokemon.concat(little), classic: [] };
+        if (name === 'Bennie') return { label: 'Tap the picture', fresh: tiny, classic: [], picture: true };
+        var age = playerAge(name);
+        if (age !== null && age <= 3) return { label: 'Tap the picture', fresh: tiny, classic: [], picture: true };
+        if (age !== null && age <= 4) return { label: 'Ages 4–5', fresh: little, classic: [] };
+        // Alex, Louisa and everyone else: new questions plus Bluey, Gabby's Dollhouse and Full House.
+        return { label: 'Bluey, Gabby, Full House + more', fresh: big.concat(shows), classic: classic };
+      }
+
+      function triviaPool(name) {
+        var deck = triviaDeck(name);
+        return deck.fresh.concat(deck.classic);
+      }
+
+      // Questions each player has already had, so nothing repeats until they've seen them all.
+      function triviaSeenFor(name) {
+        var all = readFunState('triviaSeen', {});
+        var seen = all && typeof all === 'object' && Array.isArray(all[name]) ? all[name] : [];
+        return seen;
+      }
+
+      function markTriviaSeen(name, question) {
+        var all = readFunState('triviaSeen', {});
+        if (!all || typeof all !== 'object') all = {};
+        var seen = Array.isArray(all[name]) ? all[name] : [];
+        if (seen.indexOf(question.question) < 0) seen.push(question.question);
+        all[name] = seen;
+        writeFunState('triviaSeen', all);
+      }
+
+      function pickTriviaIndex(name) {
+        var deck = triviaDeck(name);
+        var pool = deck.fresh.concat(deck.classic);
+        if (!pool.length) return 0;
+        var seen = triviaSeenFor(name);
+        function unseen(from, to) {
+          var out = [];
+          for (var i = from; i < to; i++) if (seen.indexOf(pool[i].question) < 0) out.push(i);
+          return out;
+        }
+        var choices = unseen(0, deck.fresh.length);
+        if (!choices.length) choices = unseen(deck.fresh.length, pool.length);
+        if (!choices.length) {
+          // Seen everything: start the cycle over.
+          var all = readFunState('triviaSeen', {});
+          if (all && typeof all === 'object') { delete all[name]; writeFunState('triviaSeen', all); }
+          choices = pool.map(function (_, i) { return i; });
+        }
+        return choices[Math.floor(Math.random() * choices.length)];
+      }
+
+      function currentTriviaPlayer() {
+        var roster = gameRoster();
+        if (roster.indexOf(state.triviaPlayer) < 0) {
+          var saved = readFunState('triviaPlayer', '');
+          var firstKid = roster.filter(function (name) { return playerAge(name) !== null; })[0];
+          state.triviaPlayer = roster.indexOf(saved) >= 0 ? saved : (firstKid || roster[0]);
+        }
+        return state.triviaPlayer;
+      }
+
+      function currentTriviaQuestion() {
+        var list = triviaPool(currentTriviaPlayer());
+        return list[state.triviaIndex % list.length];
+      }
+
+      function setTriviaPlayer(name) {
+        if (setSoloPlayer(name)) startTrivia();
+      }
+
       function startTrivia() {
-        if (!Array.isArray(KID_TRIVIA) || !KID_TRIVIA.length) return;
-        state.triviaIndex = Math.floor(Math.random() * KID_TRIVIA.length);
+        if (!triviaPool(currentTriviaPlayer()).length) return;
+        state.triviaFor = currentTriviaPlayer();
+        state.triviaIndex = pickTriviaIndex(currentTriviaPlayer());
         state.triviaScore = 0;
         state.triviaAnswered = false;
         state.triviaSelectedChoice = -1;
@@ -9086,19 +9258,155 @@
         if (state.triviaAnswered) return;
         state.triviaAnswered = true;
         state.triviaSelectedChoice = choiceIndex;
-        var question = KID_TRIVIA[state.triviaIndex % KID_TRIVIA.length];
+        var question = currentTriviaQuestion();
         if (question && Number(choiceIndex) === Number(question.answer)) {
           state.triviaScore += 1;
         }
+        if (question) markTriviaSeen(currentTriviaPlayer(), question);
         writeFunState('triviaScore', state.triviaScore);
       }
 
       function nextTrivia() {
-        if (!Array.isArray(KID_TRIVIA) || !KID_TRIVIA.length) return;
-        state.triviaIndex = randomIndex(KID_TRIVIA.length, state.triviaIndex);
+        if (!triviaPool(currentTriviaPlayer()).length) return;
+        state.triviaIndex = pickTriviaIndex(currentTriviaPlayer());
         state.triviaAnswered = false;
         state.triviaSelectedChoice = -1;
         writeFunState('triviaIndex', state.triviaIndex);
+      }
+
+      // ── Math Dash: plus or minus facts up to a chosen number, as many as you can in 60 seconds ──
+      var MATH_SECONDS = 60;
+      var MATH_MAXES = [5, 10, 20];
+
+      function mathPrefsFor(name) {
+        var prefs = readFunState('mathPrefs', {});
+        var saved = prefs && typeof prefs === 'object' ? prefs[name] : null;
+        var age = playerAge(name);
+        return {
+          op: saved && saved.op === 'minus' ? 'minus' : 'plus',
+          max: saved && MATH_MAXES.indexOf(Number(saved.max)) >= 0 ? Number(saved.max) : (age !== null && age <= 5 ? 5 : 10)
+        };
+      }
+
+      function saveMathPrefs(name, op, max) {
+        var prefs = readFunState('mathPrefs', {});
+        if (!prefs || typeof prefs !== 'object') prefs = {};
+        prefs[name] = { op: op, max: max };
+        writeFunState('mathPrefs', prefs);
+      }
+
+      function mathBestKey(m) {
+        return m.player + '|' + m.op + '|' + m.max;
+      }
+
+      function mathBest(m) {
+        var all = readFunState('mathBest', {});
+        return Number((all && all[mathBestKey(m)]) || 0);
+      }
+
+      function resetMath() {
+        stopMathTimer();
+        var player = currentTriviaPlayer();
+        var prefs = mathPrefsFor(player);
+        state.math = { phase: 'setup', player: player, op: prefs.op, max: prefs.max, score: 0, misses: 0, endsAt: 0, q: null, last: null, newBest: false };
+      }
+
+      function setMathPlayer(name) {
+        if (setSoloPlayer(name)) resetMath();
+      }
+
+      function randomInt(lo, hi) {
+        return lo + Math.floor(Math.random() * (hi - lo + 1));
+      }
+
+      function nextMathQuestion() {
+        var m = state.math;
+        var a, b, answer;
+        do {
+          if (m.op === 'minus') {
+            a = randomInt(0, m.max);
+            b = randomInt(0, a);
+            answer = a - b;
+          } else {
+            a = randomInt(0, m.max);
+            b = randomInt(0, m.max);
+            answer = a + b;
+          }
+        } while (m.q && m.q.a === a && m.q.b === b);
+        var choices = [answer];
+        var spread = [1, -1, 2, -2, 3, -3, 4, -4, 5];
+        while (choices.length < 4) {
+          var guess = answer + spread[randomInt(0, spread.length - 1)];
+          if (guess >= 0 && choices.indexOf(guess) < 0) choices.push(guess);
+        }
+        choices.sort(function () { return Math.random() - 0.5; });
+        m.q = { a: a, b: b, answer: answer, choices: choices };
+      }
+
+      function startMath() {
+        var m = state.math;
+        saveMathPrefs(m.player, m.op, m.max);
+        m.phase = 'playing';
+        m.score = 0;
+        m.misses = 0;
+        m.last = null;
+        m.newBest = false;
+        m.q = null;
+        m.endsAt = Date.now() + MATH_SECONDS * 1000;
+        nextMathQuestion();
+        stopMathTimer();
+        state.mathTimer = setInterval(tickMath, 200);
+      }
+
+      function stopMathTimer() {
+        if (state.mathTimer) clearInterval(state.mathTimer);
+        state.mathTimer = null;
+      }
+
+      function mathSecondsLeft() {
+        return Math.max(0, Math.ceil((state.math.endsAt - Date.now()) / 1000));
+      }
+
+      function tickMath() {
+        var m = state.math;
+        if (!m || m.phase !== 'playing' || state.funView !== 'math') {
+          stopMathTimer();
+          return;
+        }
+        if (Date.now() >= m.endsAt) {
+          finishMath();
+          renderFun().catch(function (error) { console.error(error); });
+          return;
+        }
+        var el = document.getElementById('mathTimer');
+        if (el) el.textContent = mathSecondsLeft() + 's';
+      }
+
+      function finishMath() {
+        var m = state.math;
+        stopMathTimer();
+        m.phase = 'done';
+        var all = readFunState('mathBest', {});
+        if (!all || typeof all !== 'object') all = {};
+        if (m.score > Number(all[mathBestKey(m)] || 0)) {
+          all[mathBestKey(m)] = m.score;
+          writeFunState('mathBest', all);
+          m.newBest = m.score > 0;
+        }
+      }
+
+      function answerMath(value) {
+        var m = state.math;
+        if (!m || m.phase !== 'playing' || !m.q) return;
+        if (Date.now() >= m.endsAt) {
+          finishMath();
+          return;
+        }
+        var right = Number(value) === m.q.answer;
+        if (right) m.score += 1;
+        else m.misses += 1;
+        m.last = { right: right, text: m.q.a + (m.op === 'minus' ? ' − ' : ' + ') + m.q.b + ' = ' + m.q.answer };
+        nextMathQuestion();
       }
 
       function kidLabelForMarker(marker) {
@@ -9221,207 +9529,6 @@
         resetConnectFourBoard();
       }
 
-      function startBattleship() {
-        state.bsBoards = createEmptyBSBoards();
-        state.bsPhase = 'setup-1';
-        state.bsTurn = 'alex';
-        state.bsStarter = consumeStarterSlot('battleship') === 'p1' ? 'alex' : 'louisa';
-        state.bsOrientation = 'horizontal';
-        state.bsShipIndex = 0;
-        state.bsMessage = '';
-        state.bsWinner = null;
-        state.bsPreviewAnchor = null;
-        state.bsPreviewCells = [];
-        state.bsPreviewValid = false;
-      }
-
-      function currentBSPlayer() {
-        if (state.bsPhase === 'setup-1' || state.bsPhase === 'handoff-setup-1') return 'alex';
-        if (state.bsPhase === 'setup-2' || state.bsPhase === 'handoff-setup-2') return 'louisa';
-        return state.bsTurn;
-      }
-
-      function otherBSPlayer(player) {
-        return player === 'alex' ? 'louisa' : 'alex';
-      }
-
-      function shipCells(row, col, size, orientation) {
-        var cells = [];
-        for (var i = 0; i < size; i += 1) {
-          cells.push([
-            row + (orientation === 'vertical' ? i : 0),
-            col + (orientation === 'horizontal' ? i : 0)
-          ]);
-        }
-        return cells;
-      }
-
-      function canPlaceBSShip(player, row, col) {
-        var ship = BATTLESHIP_SHIPS[state.bsShipIndex];
-        if (!ship) return false;
-        var cells = shipCells(row, col, ship.size, state.bsOrientation);
-        return cellsAreValidForPlayer(player, cells);
-      }
-
-      function cellsAreValidForPlayer(player, cells) {
-        for (var i = 0; i < cells.length; i += 1) {
-          var cell = cells[i];
-          if (cell[0] < 0 || cell[0] >= BATTLESHIP_SIZE || cell[1] < 0 || cell[1] >= BATTLESHIP_SIZE) return false;
-          var overlap = state.bsBoards[player].ships.some(function (entry) {
-            return entry.cells.some(function (pos) { return pos[0] === cell[0] && pos[1] === cell[1]; });
-          });
-          if (overlap) return false;
-        }
-        return true;
-      }
-
-      function clearBSPreview() {
-        state.bsPreviewAnchor = null;
-        state.bsPreviewCells = [];
-        state.bsPreviewValid = false;
-      }
-
-      function setBSPreview(row, col) {
-        var ship = BATTLESHIP_SHIPS[state.bsShipIndex];
-        var player = currentBSPlayer();
-        if (!ship) {
-          clearBSPreview();
-          return;
-        }
-        var cells = shipCells(row, col, ship.size, state.bsOrientation);
-        state.bsPreviewAnchor = row + ',' + col;
-        state.bsPreviewCells = cells;
-        state.bsPreviewValid = cellsAreValidForPlayer(player, cells);
-      }
-
-      function placeBSShip(row, col) {
-        var player = currentBSPlayer();
-        var ship = BATTLESHIP_SHIPS[state.bsShipIndex];
-        if (!ship || !canPlaceBSShip(player, row, col)) return false;
-        state.bsBoards[player].ships.push({
-          name: ship.name,
-          size: ship.size,
-          cells: shipCells(row, col, ship.size, state.bsOrientation),
-          sunk: false
-        });
-        state.bsShipIndex += 1;
-        clearBSPreview();
-        return true;
-      }
-
-      function randomizeBSShips(player) {
-        state.bsBoards[player].ships = [];
-        clearBSPreview();
-        for (var i = 0; i < BATTLESHIP_SHIPS.length; i += 1) {
-          var ship = BATTLESHIP_SHIPS[i];
-          var placed = false;
-          var attempts = 0;
-          while (!placed && attempts < 200) {
-            state.bsShipIndex = i;
-            state.bsOrientation = Math.random() < 0.5 ? 'horizontal' : 'vertical';
-            var row = Math.floor(Math.random() * BATTLESHIP_SIZE);
-            var col = Math.floor(Math.random() * BATTLESHIP_SIZE);
-            if (canPlaceBSShip(player, row, col)) {
-              state.bsBoards[player].ships.push({
-                name: ship.name,
-                size: ship.size,
-                cells: shipCells(row, col, ship.size, state.bsOrientation),
-                sunk: false
-              });
-              placed = true;
-            }
-            attempts += 1;
-          }
-        }
-        state.bsShipIndex = state.bsBoards[player].ships.length;
-      }
-
-      function undoLastBSShip() {
-        var player = currentBSPlayer();
-        if (!state.bsBoards[player].ships.length) return;
-        state.bsBoards[player].ships.pop();
-        state.bsShipIndex = Math.max(0, state.bsBoards[player].ships.length);
-        clearBSPreview();
-      }
-
-      function acceptBattleshipSetup() {
-        if (state.bsShipIndex < BATTLESHIP_SHIPS.length) return false;
-        if (state.bsPhase === 'setup-1') {
-          state.bsPhase = 'handoff-setup-2';
-          state.bsShipIndex = 0;
-          state.bsOrientation = 'horizontal';
-          clearBSPreview();
-          return true;
-        }
-        if (state.bsPhase === 'setup-2') {
-          state.bsPhase = 'handoff-play';
-          state.bsTurn = state.bsStarter || 'alex';
-          state.bsShipIndex = 0;
-          clearBSPreview();
-          return true;
-        }
-        return false;
-      }
-
-      function readyBattleship() {
-        if (state.bsPhase === 'handoff-setup-2') {
-          state.bsPhase = 'setup-2';
-          state.bsOrientation = 'horizontal';
-          state.bsMessage = '';
-          clearBSPreview();
-          return;
-        }
-        if (state.bsPhase === 'handoff-play') {
-          state.bsPhase = 'play';
-          return;
-        }
-        if (state.bsPhase === 'gameover') {
-          startBattleship();
-        }
-      }
-
-      function attackAlreadyMade(player, row, col) {
-        return state.bsBoards[player].attacks.some(function (entry) { return entry.r === row && entry.c === col; });
-      }
-
-      function recomputeSunkShips(player) {
-        var attacks = state.bsBoards[otherBSPlayer(player)].attacks;
-        state.bsBoards[player].ships.forEach(function (ship) {
-          ship.sunk = ship.cells.every(function (cell) {
-            return attacks.some(function (attack) { return attack.hit && attack.r === cell[0] && attack.c === cell[1]; });
-          });
-        });
-      }
-
-      function fireBattleship(row, col) {
-        if (state.bsPhase !== 'play') return false;
-        var attacker = state.bsTurn;
-        var defender = otherBSPlayer(attacker);
-        if (attackAlreadyMade(attacker, row, col)) return false;
-        var hitShip = null;
-        state.bsBoards[defender].ships.forEach(function (ship) {
-          if (!hitShip && ship.cells.some(function (cell) { return cell[0] === row && cell[1] === col; })) {
-            hitShip = ship;
-          }
-        });
-        state.bsBoards[attacker].attacks.push({ r: row, c: col, hit: Boolean(hitShip) });
-        recomputeSunkShips(defender);
-        if (hitShip && hitShip.sunk) {
-          state.bsMessage = hitShip.name + ' sunk!';
-        } else {
-          state.bsMessage = hitShip ? 'Hit!' : 'Miss!';
-        }
-        var allSunk = state.bsBoards[defender].ships.length && state.bsBoards[defender].ships.every(function (ship) { return ship.sunk; });
-        if (allSunk) {
-          state.bsPhase = 'gameover';
-          state.bsWinner = attacker;
-          return true;
-        }
-        state.bsTurn = defender;
-        state.bsPhase = 'handoff-play';
-        return true;
-      }
-
       function explainBlank(blank) {
         var map = {
           noun: 'A noun (a person, place, or thing)',
@@ -9436,7 +9543,11 @@
           place: 'A place',
           body_part: 'A body part',
           sound: 'A sound',
-          clothing: 'A clothing item'
+          clothing: 'A clothing item',
+          toy: 'A toy',
+          action: 'Something you can do',
+          silly_word: 'A silly word',
+          person: 'Someone you know'
         };
         return map[blank.label] || blank.label;
       }
@@ -10155,80 +10266,6 @@
         '</div>';
       }
 
-      function renderBattleshipGridFrame(rowsMarkup) {
-        return '<div class="bs-grid-frame">' +
-          '<div class="bs-col-labels"><span></span>' + Array(BATTLESHIP_SIZE).fill(0).map(function (_, index) {
-            return '<span>' + (index + 1) + '</span>';
-          }).join('') + '</div>' +
-          rowsMarkup +
-        '</div>';
-      }
-
-      function renderBattleshipGrid(player, revealShips, attackMode) {
-        var opponent = otherBSPlayer(player);
-        var attacks = attackMode ? state.bsBoards[player].attacks : state.bsBoards[opponent].attacks;
-        return renderBattleshipGridFrame(Array(BATTLESHIP_SIZE).fill(0).map(function (_, row) {
-          return '<div class="bs-grid-row"><span class="bs-row-label">' + String.fromCharCode(65 + row) + '</span>' + Array(BATTLESHIP_SIZE).fill(0).map(function (__ , col) {
-            var cls = 'bs-cell';
-            var attack = attacks.find(function (entry) { return entry.r === row && entry.c === col; });
-            if (revealShips && state.bsBoards[player].ships.some(function (ship) { return ship.cells.some(function (cell) { return cell[0] === row && cell[1] === col; }); })) {
-              cls += ' ship';
-            }
-            if (revealShips && state.bsBoards[player].ships.some(function (ship) { return ship.sunk && ship.cells.some(function (cell) { return cell[0] === row && cell[1] === col; }); })) {
-              cls += ' sunk';
-            }
-            if (attack) cls += attack.hit ? ' hit' : ' miss';
-            if (attackMode) {
-              return '<button type="button" class="' + cls + '" data-bs-fire="' + row + ',' + col + '"' + (attack || state.bsPhase !== 'play' ? ' disabled' : '') + '></button>';
-            }
-            return '<div class="' + cls + '"></div>';
-          }).join('') + '</div>';
-        }).join(''));
-      }
-
-      function renderBattleshipSetupGrid(player) {
-        return renderBattleshipGridFrame(Array(BATTLESHIP_SIZE).fill(0).map(function (_, row) {
-          return '<div class="bs-grid-row"><span class="bs-row-label">' + String.fromCharCode(65 + row) + '</span>' + Array(BATTLESHIP_SIZE).fill(0).map(function (__, col) {
-            var cls = 'bs-cell';
-            if (state.bsBoards[player].ships.some(function (ship) { return ship.cells.some(function (cell) { return cell[0] === row && cell[1] === col; }); })) {
-              cls += ' ship';
-            }
-            if (state.bsPreviewCells.some(function (cell) { return cell[0] === row && cell[1] === col; })) {
-              cls += state.bsPreviewValid ? ' preview' : ' preview-invalid';
-            }
-            return '<button type="button" class="' + cls + '" data-bs-place="' + row + ',' + col + '"></button>';
-          }).join('') + '</div>';
-        }).join(''));
-      }
-
-      function renderBattleshipActivity(container) {
-        if (state.bsPhase === 'idle') {
-          container.innerHTML = '<div class="fun-shell"><div class="fun-activity-head"><button type="button" class="fun-back-btn" data-fun-open="home">← Back</button><h2 class="hub-section-head">Battleship</h2></div><article class="fun-card hub-card centered">' + renderPlayerNameBar() + '<p>Set up ships for ' + escapeBulletinHtml(state.gamePlayers.p1) + ' and ' + escapeBulletinHtml(state.gamePlayers.p2) + ', then pass the phone back and forth after each turn.</p><div class="fun-actions"><button type="button" class="fun-btn invest" id="funBSStartBtn">Start Battleship</button></div></article></div>';
-          return;
-        }
-        if (state.bsPhase === 'handoff-setup-2' || state.bsPhase === 'handoff-play') {
-          var target = state.bsPhase === 'handoff-setup-2' ? 'louisa' : state.bsTurn;
-          var targetName = kidLabelForMarker(target);
-          container.innerHTML = '<div class="fun-shell"><div class="fun-activity-head"><button type="button" class="fun-back-btn" data-fun-open="home">← Back</button><h2 class="hub-section-head">Battleship</h2></div><article class="fun-card hub-card bs-handoff">' + renderPlayerNameBar() + '<div class="bs-handoff-icon">↻</div><h3>Pass to ' + escapeBulletinHtml(targetName) + '</h3><p>Don\'t peek.</p><button type="button" class="fun-btn" id="funBSReadyBtn">I\'m Ready</button></article></div>';
-          return;
-        }
-        if (state.bsPhase === 'gameover') {
-          var winnerName = kidLabelForMarker(state.bsWinner);
-          container.innerHTML = '<div class="fun-shell"><div class="fun-activity-head"><button type="button" class="fun-back-btn" data-fun-open="home">← Back</button><h2 class="hub-section-head">Battleship</h2></div><article class="fun-card hub-card">' + renderPlayerNameBar() + '<div class="bs-status"><strong class="' + (state.bsWinner === 'alex' ? 'alex' : 'louisa') + '">' + escapeBulletinHtml(winnerName) + ' wins! 🎉</strong></div><p>' + escapeBulletinHtml(state.bsMessage || 'Fleet destroyed.') + '</p>' + renderBattleshipGrid(otherBSPlayer(state.bsWinner), true, false) + '<div class="fun-actions"><button type="button" class="fun-btn invest" id="funBSStartBtn">New Game</button></div></article></div>';
-          return;
-        }
-        var player = currentBSPlayer();
-        var playerName = kidLabelForMarker(player);
-        if (state.bsPhase === 'setup-1' || state.bsPhase === 'setup-2') {
-          var ship = BATTLESHIP_SHIPS[state.bsShipIndex];
-          var shipsPlaced = state.bsBoards[player].ships.length;
-          var placementReady = shipsPlaced >= BATTLESHIP_SHIPS.length;
-          container.innerHTML = '<div class="fun-shell"><div class="fun-activity-head"><button type="button" class="fun-back-btn" data-fun-open="home">← Back</button><h2 class="hub-section-head">Battleship</h2></div><article class="fun-card hub-card">' + renderPlayerNameBar() + '<div class="bs-status"><strong>' + escapeBulletinHtml(playerName) + '</strong> ' + (placementReady ? 'check your board' : 'place your ' + escapeBulletinHtml(ship.name) + ' (' + ship.size + ')') + '</div><div class="bs-setup-meta"><span>' + (state.bsOrientation === 'horizontal' ? '↔ Across' : '↕ Down') + '</span><span>' + shipsPlaced + '/' + BATTLESHIP_SHIPS.length + ' ships placed</span></div>' + renderBattleshipSetupGrid(player) + '<div class="fun-actions"><button type="button" class="fun-btn secondary" id="funBSRotateBtn">' + (state.bsOrientation === 'horizontal' ? '↔ Across' : '↕ Down') + '</button><button type="button" class="fun-btn secondary" id="funBSUndoBtn"' + (shipsPlaced ? '' : ' disabled') + '>Undo</button><button type="button" class="fun-btn secondary" id="funBSShuffleBtn">' + (placementReady ? 'Shuffle' : 'Randomize') + '</button><button type="button" class="fun-btn" id="funBSAcceptBtn"' + (placementReady ? '' : ' disabled') + '>Accept</button></div></article></div>';
-          return;
-        }
-        container.innerHTML = '<div class="fun-shell"><div class="fun-activity-head"><button type="button" class="fun-back-btn" data-fun-open="home">← Back</button><h2 class="hub-section-head">Battleship</h2></div><article class="fun-card hub-card">' + renderPlayerNameBar() + '<div class="bs-status"><strong>' + escapeBulletinHtml(playerName) + '</strong> attacking</div><div class="bs-legend"><span>' + escapeBulletinHtml(state.bsMessage || 'Pick a square to fire.') + '</span></div>' + renderBattleshipGrid(player, false, true) + '</article></div>';
-      }
-
       function funActivityHead(title) {
         return '<div class="fun-activity-head"><button type="button" class="fun-back-btn" data-fun-open="home">← Back</button><h2 class="hub-section-head">' + escapeBulletinHtml(title) + '</h2></div>';
       }
@@ -10493,10 +10530,10 @@
           { id: 'madlibs', icon: '📝', label: 'Mad Libs', color: '#8b5cf6', sub: '' },
           { id: 'hangman', icon: '🎯', label: 'Hangman', color: '#06b6d4', sub: '' },
           { id: 'wyr', icon: '🤔', label: 'Would You Rather', color: '#ec4899', sub: '' },
-          { id: 'trivia', icon: '🧠', label: 'Trivia', color: '#22c55e', sub: '' },
+          { id: 'trivia', icon: '🧠', label: 'Trivia', color: '#22c55e', sub: 'By age' },
+          { id: 'math', icon: '➕', label: 'Math Dash', color: '#f97316', sub: '60 seconds' },
           { id: 'ttt', icon: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h16M4 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="m6.5 6.5 3 3m0-3-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><circle cx="17.5" cy="17.5" r="2.5" stroke="currentColor" stroke-width="2"></circle></svg>', label: 'Tic Tac Toe', color: '#4a90d9', sub: '' },
           { id: 'connect4', icon: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3" stroke="currentColor" stroke-width="2"></rect><circle cx="8" cy="10" r="1.8" fill="currentColor"></circle><circle cx="12" cy="10" r="1.8" fill="currentColor" opacity=".7"></circle><circle cx="16" cy="10" r="1.8" fill="currentColor" opacity=".45"></circle><circle cx="8" cy="14" r="1.8" fill="currentColor" opacity=".7"></circle><circle cx="12" cy="14" r="1.8" fill="currentColor"></circle><circle cx="16" cy="14" r="1.8" fill="currentColor" opacity=".7"></circle></svg>', label: 'Connect Four', color: '#2563eb', sub: '' },
-          { id: 'battleship', icon: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 16c2.2 0 2.2-1 4.4-1s2.2 1 4.4 1 2.2-1 4.4-1 2.2 1 4.4 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M7 12h10l-1.5-3H8.5L7 12Zm3-3V6l2 1.4L14 6v3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>', label: 'Battleship', color: '#0f766e', sub: '' },
           { id: 'memory', icon: '🃏', label: 'Memory Match', color: '#14b8a6', sub: 'Take turns' },
           { id: 'snake', icon: '🐍', label: 'Snake', color: '#16a34a', sub: 'Pass the phone' },
           { id: 'bricks', icon: '🧱', label: 'Brick Breaker', color: '#ef4444', sub: 'Pass the phone' },
@@ -10538,6 +10575,7 @@
             '<button type="button" class="btn btn-ghost" data-fun-open="home">← Back</button>' +
             '<h2 class="hub-section-head">Mad Libs</h2>' +
           '</div>' +
+          renderSoloPlayerRow('data-madlib-player') +
           renderMadLibCard() +
         '</div>';
         var madLibInput = document.getElementById('funMadLibAnswer');
@@ -10549,20 +10587,42 @@
 
       function renderHangmanActivity(container) {
         var hs = state.hangmanState;
+        var head = '<div class="fun-activity-head">' +
+          '<button type="button" class="fun-back-btn" data-fun-open="home">← Back</button>' +
+          '<h2>🎯 Hangman</h2>' +
+          (hs && !state.hangmanSetup ? '<span class="hangman-wrong-count">' + hs.wrongCount + '/' + HANGMAN_MAX_WRONG + '</span>' : '') +
+        '</div>';
+        if (state.hangmanSetup) {
+          var draft = state.hangmanDraft || { word: '', hint: '' };
+          var setter = escapeBulletinHtml(state.gamePlayers.p1);
+          var guesser = escapeBulletinHtml(state.gamePlayers.p2);
+          container.innerHTML = '<div class="fun-shell">' + head +
+            '<article class="fun-card">' +
+              renderPlayerNameBar() +
+              '<p class="fun-meta"><strong class="alex">' + setter + '</strong> types a secret word or phrase. <strong class="louisa">' + guesser + '</strong>, don\'t peek!</p>' +
+              '<label class="hangman-field"><span>Secret word or phrase</span>' +
+                '<input type="text" id="funHangmanWordInput" maxlength="' + HANGMAN_MAX_LENGTH + '" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" value="' + escapeBulletinHtml(draft.word) + '" placeholder="e.g. PIZZA PARTY"></label>' +
+              '<label class="hangman-field"><span>Hint (optional)</span>' +
+                '<input type="text" id="funHangmanHintInput" maxlength="40" autocomplete="off" value="' + escapeBulletinHtml(draft.hint) + '" placeholder="e.g. Food"></label>' +
+              (state.hangmanError ? '<p class="hangman-error">' + escapeBulletinHtml(state.hangmanError) + '</p>' : '') +
+              '<div class="fun-actions"><button type="button" class="fun-btn" id="funHangmanTwoStartBtn">Hide it &amp; hand to ' + guesser + '</button>' +
+                '<button type="button" class="fun-btn secondary" id="funHangmanCancelBtn">Cancel</button></div>' +
+              renderMatchupScoreboard('hangman') +
+            '</article></div>';
+          return;
+        }
         if (!hs) {
-          container.innerHTML = '<div class="fun-shell">' +
-            '<div class="fun-activity-head">' +
-              '<button type="button" class="fun-back-btn" data-fun-open="home">← Back</button>' +
-              '<h2>🎯 Hangman</h2>' +
-            '</div>' +
+          container.innerHTML = '<div class="fun-shell">' + head +
             '<article class="fun-card centered">' +
               '<p>Guess the word one letter at a time.<br>6 wrong guesses and it\'s game over.</p>' +
-              '<div class="fun-actions"><button type="button" class="fun-btn" id="funHangmanStartBtn">Start Game</button></div>' +
+              '<div class="fun-actions"><button type="button" class="fun-btn" id="funHangmanStartBtn">Computer Picks</button>' +
+                '<button type="button" class="fun-btn" id="funHangmanTwoBtn">Two Players</button></div>' +
             '</article>' +
           '</div>';
           return;
         }
-        var entry = HANGMAN_WORDS[hs.wordIndex] || { word: '', category: 'Thing' };
+        var entry = hangmanEntry();
+        var custom = hs.custom;
         var won = isHangmanWon();
         var lost = isHangmanLost();
         var gameOver = won || lost;
@@ -10580,21 +10640,26 @@
           letterGrid += '</div>';
         }
         var resultMsg = '';
-        if (won) resultMsg = '<div class="hangman-result won">🎉 You got it!</div>';
-        if (lost) resultMsg = '<div class="hangman-result lost">The word was: <strong>' + escapeBulletinHtml(entry.word) + '</strong></div>';
-        container.innerHTML = '<div class="fun-shell">' +
-          '<div class="fun-activity-head">' +
-            '<button type="button" class="fun-back-btn" data-fun-open="home">← Back</button>' +
-            '<h2>🎯 Hangman</h2>' +
-            '<span class="hangman-wrong-count">' + hs.wrongCount + '/' + HANGMAN_MAX_WRONG + '</span>' +
-          '</div>' +
+        var wordLabel = entry.word.indexOf(' ') >= 0 ? 'The phrase was' : 'The word was';
+        if (won) resultMsg = '<div class="hangman-result won">🎉 ' + (custom ? escapeBulletinHtml(custom.guesser) + ' got it!' : 'You got it!') + '</div>';
+        if (lost) resultMsg = '<div class="hangman-result lost">' + (custom ? escapeBulletinHtml(custom.setter) + ' wins! ' : '') + wordLabel + ': <strong>' + escapeBulletinHtml(entry.word) + '</strong></div>';
+        var category = entry.category ? '<div class="hangman-category">' + (custom ? 'Hint' : 'Category') + ': ' + escapeBulletinHtml(entry.category) + '</div>' : '';
+        var turnLine = custom && !gameOver ? '<p class="fun-meta hangman-turn"><strong class="louisa">' + escapeBulletinHtml(custom.guesser) + '</strong> is guessing ' + escapeBulletinHtml(custom.setter) + '\'s ' + (entry.word.indexOf(' ') >= 0 ? 'phrase' : 'word') + '</p>' : '';
+        var againButtons = custom
+          ? '<button type="button" class="fun-btn" id="funHangmanSwapBtn">Swap: ' + escapeBulletinHtml(custom.guesser) + ' picks</button>' +
+            '<button type="button" class="fun-btn secondary" id="funHangmanStartBtn">Computer Picks</button>'
+          : '<button type="button" class="fun-btn" id="funHangmanStartBtn">Play Again</button>' +
+            '<button type="button" class="fun-btn secondary" id="funHangmanTwoBtn">Two Players</button>';
+        container.innerHTML = '<div class="fun-shell">' + head +
           '<article class="fun-card">' +
+            turnLine +
             renderHangmanFigure(hs.wrongCount) +
-            '<div class="hangman-category">Category: ' + escapeBulletinHtml(entry.category) + '</div>' +
+            category +
             '<div class="hangman-word">' + getHangmanDisplay() + '</div>' +
             resultMsg +
             letterGrid +
-            (gameOver ? '<div class="fun-actions" style="justify-content:center"><button type="button" class="fun-btn" id="funHangmanStartBtn">Play Again</button></div>' : '') +
+            (gameOver ? '<div class="fun-actions" style="justify-content:center">' + againButtons + '</div>' : '') +
+            (custom && gameOver ? renderMatchupScoreboard('hangman') : '') +
           '</article>' +
         '</div>';
       }
@@ -10618,8 +10683,55 @@
         '</div>';
       }
 
+      // One player at a time (Trivia, Math Dash): a row of name chips.
+      function renderSoloPlayerRow(attr) {
+        var current = currentTriviaPlayer();
+        return '<div class="arcade-level-row solo-player-row"><span class="fun-meta">Who\'s playing?</span><div class="arcade-level-chips">' +
+          gameRoster().map(function (name) {
+            return '<button type="button" class="level-chip' + (name === current ? ' active' : '') + '" ' + attr + '="' + escapeBulletinHtml(name) + '">' + escapeBulletinHtml(name) + '</button>';
+          }).join('') +
+        '</div></div>';
+      }
+
+      function renderMathActivity(container) {
+        if (!state.math) resetMath();
+        var m = state.math;
+        var sign = m.op === 'minus' ? '−' : '+';
+        var body;
+        if (m.phase === 'playing') {
+          body = '<div class="math-bar"><strong>' + escapeBulletinHtml(m.player) + '</strong>' +
+              '<span class="math-timer" id="mathTimer">' + mathSecondsLeft() + 's</span>' +
+              '<span>✅ ' + m.score + '</span></div>' +
+            '<div class="math-problem">' + m.q.a + ' ' + sign + ' ' + m.q.b + ' = ?</div>' +
+            '<div class="math-choices">' + m.q.choices.map(function (value) {
+              return '<button type="button" class="trivia-choice math-choice" data-math-choice="' + value + '">' + value + '</button>';
+            }).join('') + '</div>' +
+            (m.last ? '<p class="math-last ' + (m.last.right ? 'right' : 'wrong') + '">' + (m.last.right ? '✓ ' : '✗ ') + escapeBulletinHtml(m.last.text) + '</p>' : '<p class="math-last">Go!</p>');
+        } else if (m.phase === 'done') {
+          body = '<div class="mm-status game-won"><strong class="alex">' + escapeBulletinHtml(m.player) + ' got ' + m.score + ' right! 🎉</strong></div>' +
+            '<p class="arcade-big">' + (m.newBest ? '⭐ New best!' : 'Best: ' + mathBest(m)) + '</p>' +
+            '<p class="fun-meta">' + sign + ' up to ' + m.max + ' · ' + m.misses + ' missed</p>' +
+            '<div class="fun-actions"><button type="button" class="fun-btn" id="funMathStartBtn">Play Again</button><button type="button" class="fun-btn secondary" id="funMathSetupBtn">Change Player</button></div>';
+        } else {
+          body = renderSoloPlayerRow('data-math-player') +
+            '<div class="arcade-level-row"><span class="fun-meta">Plus or minus</span><div class="arcade-level-chips">' +
+              '<button type="button" class="level-chip' + (m.op === 'plus' ? ' active' : '') + '" data-math-op="plus">+ Plus</button>' +
+              '<button type="button" class="level-chip' + (m.op === 'minus' ? ' active' : '') + '" data-math-op="minus">− Minus</button>' +
+            '</div></div>' +
+            '<div class="arcade-level-row"><span class="fun-meta">Numbers up to</span><div class="arcade-level-chips">' + MATH_MAXES.map(function (max) {
+              return '<button type="button" class="level-chip' + (max === m.max ? ' active' : '') + '" data-math-max="' + max + '">' + max + '</button>';
+            }).join('') + '</div></div>' +
+            '<p class="arcade-how">' + (m.op === 'minus' ? 'Take-aways like ' + m.max + ' − ' + Math.ceil(m.max / 2) : 'Sums up to ' + m.max + ' + ' + m.max) + '. How many can you get in ' + MATH_SECONDS + ' seconds?</p>' +
+            '<div class="fun-actions"><button type="button" class="fun-btn" id="funMathStartBtn">Start</button></div>' +
+            '<p class="fun-meta">Best for ' + escapeBulletinHtml(m.player) + ': ' + mathBest(m) + '</p>';
+        }
+        container.innerHTML = '<div class="fun-shell">' + funActivityHead('➕ Math Dash') +
+          '<article class="fun-card hub-card arcade-card">' + body + '</article></div>';
+      }
+
       function renderTriviaActivity(container) {
-        var question = KID_TRIVIA[state.triviaIndex % KID_TRIVIA.length];
+        var deck = triviaDeck(currentTriviaPlayer());
+        var question = currentTriviaQuestion();
         var answered = state.triviaAnswered;
         var selected = state.triviaSelectedChoice;
         var correct = Number(question.answer);
@@ -10638,9 +10750,11 @@
             '<h2>🧠 Trivia</h2>' +
             '<span class="trivia-score">Score: ' + state.triviaScore + '</span>' +
           '</div>' +
+          renderSoloPlayerRow('data-trivia-player') +
+          '<p class="fun-meta trivia-level">' + escapeBulletinHtml(deck.label) + '</p>' +
           '<article class="fun-card">' +
             '<div class="trivia-question">' + escapeBulletinHtml(question.question) + '</div>' +
-            '<div class="trivia-choices">' + choicesHtml + '</div>' +
+            '<div class="trivia-choices' + (deck.picture ? ' picture' : '') + '">' + choicesHtml + '</div>' +
             (answered ? '<div class="fun-actions" style="justify-content:center"><button type="button" class="fun-btn" id="funTriviaNextBtn">Next Question</button></div>' : '') +
           '</article>' +
         '</div>';
@@ -10651,7 +10765,7 @@
         var container = document.getElementById('funContent');
         if (!container) return;
         ensureKidFunStyles();
-        if (!phase || !phase.database || !phase.familyId || !phase.configLoaded) {
+        if (!window.GUEST_PLAY && (!phase || !phase.database || !phase.familyId || !phase.configLoaded)) {
           container.innerHTML = '<div class="fun-shell"><p class="fun-empty hub-empty">Connect to a family to unlock activities.</p></div>';
           return;
         }
@@ -10688,16 +10802,16 @@
           renderTriviaActivity(container);
           return;
         }
+        if (state.funView === 'math') {
+          renderMathActivity(container);
+          return;
+        }
         if (state.funView === 'ttt') {
           renderTTTActivity(container);
           return;
         }
         if (state.funView === 'connect4') {
           renderConnectFourActivity(container);
-          return;
-        }
-        if (state.funView === 'battleship') {
-          renderBattleshipActivity(container);
           return;
         }
         renderFunHome(container);
@@ -10982,6 +11096,38 @@
           return;
         }
 
+        if (event.target.closest('#funHangmanTwoBtn')) {
+          state.hangmanSetup = true;
+          state.hangmanError = '';
+          renderFun().catch(function (error) { console.error(error); });
+          return;
+        }
+
+        if (event.target.closest('#funHangmanSwapBtn')) {
+          var lastGame = state.hangmanState && state.hangmanState.custom;
+          if (lastGame) {
+            if (state.gamePlayers.p1 !== lastGame.guesser) setGamePlayer('p1', lastGame.guesser);
+            if (state.gamePlayers.p2 !== lastGame.setter) setGamePlayer('p2', lastGame.setter);
+          }
+          state.hangmanSetup = true;
+          state.hangmanError = '';
+          renderFun().catch(function (error) { console.error(error); });
+          return;
+        }
+
+        if (event.target.closest('#funHangmanCancelBtn')) {
+          state.hangmanSetup = false;
+          state.hangmanError = '';
+          renderFun().catch(function (error) { console.error(error); });
+          return;
+        }
+
+        if (event.target.closest('#funHangmanTwoStartBtn')) {
+          startHangmanTwoPlayer();
+          renderFun().catch(function (error) { console.error(error); });
+          return;
+        }
+
         var hangmanLetter = event.target.closest('[data-hangman-letter]');
         if (hangmanLetter) {
           guessHangmanLetter(hangmanLetter.dataset.hangmanLetter);
@@ -11005,6 +11151,32 @@
 
         if (event.target.closest('#funTriviaNextBtn')) {
           nextTrivia();
+          renderFun().catch(function (error) { console.error(error); });
+          return;
+        }
+
+        var madLibPlayer = event.target.closest('[data-madlib-player]');
+        if (madLibPlayer) {
+          setSoloPlayer(madLibPlayer.dataset.madlibPlayer);
+          renderFun().catch(function (error) { console.error(error); });
+          return;
+        }
+
+        var triviaPlayer = event.target.closest('[data-trivia-player]');
+        if (triviaPlayer) {
+          setTriviaPlayer(triviaPlayer.dataset.triviaPlayer);
+          renderFun().catch(function (error) { console.error(error); });
+          return;
+        }
+
+        var mathTarget = event.target.closest('[data-math-player], [data-math-op], [data-math-max], [data-math-choice], #funMathStartBtn, #funMathSetupBtn');
+        if (mathTarget && state.math) {
+          if (mathTarget.dataset.mathPlayer) setMathPlayer(mathTarget.dataset.mathPlayer);
+          else if (mathTarget.dataset.mathOp) state.math.op = mathTarget.dataset.mathOp === 'minus' ? 'minus' : 'plus';
+          else if (mathTarget.dataset.mathMax) state.math.max = MATH_MAXES.indexOf(Number(mathTarget.dataset.mathMax)) >= 0 ? Number(mathTarget.dataset.mathMax) : state.math.max;
+          else if (mathTarget.dataset.mathChoice !== undefined) answerMath(mathTarget.dataset.mathChoice);
+          else if (mathTarget.id === 'funMathStartBtn') startMath();
+          else if (mathTarget.id === 'funMathSetupBtn') resetMath();
           renderFun().catch(function (error) { console.error(error); });
           return;
         }
@@ -11106,72 +11278,6 @@
           return;
         }
 
-        if (event.target.closest('#funBSStartBtn')) {
-          startBattleship();
-          renderFun().catch(function (error) { console.error(error); });
-          return;
-        }
-
-        if (event.target.closest('#funBSReadyBtn')) {
-          readyBattleship();
-          renderFun().catch(function (error) { console.error(error); });
-          return;
-        }
-
-        if (event.target.closest('#funBSRotateBtn')) {
-          state.bsOrientation = state.bsOrientation === 'horizontal' ? 'vertical' : 'horizontal';
-          clearBSPreview();
-          renderFun().catch(function (error) { console.error(error); });
-          return;
-        }
-
-        if (event.target.closest('#funBSUndoBtn')) {
-          undoLastBSShip();
-          renderFun().catch(function (error) { console.error(error); });
-          return;
-        }
-
-        if (event.target.closest('#funBSShuffleBtn')) {
-          randomizeBSShips(currentBSPlayer());
-          renderFun().catch(function (error) { console.error(error); });
-          return;
-        }
-
-        if (event.target.closest('#funBSAcceptBtn')) {
-          if (acceptBattleshipSetup()) {
-            renderFun().catch(function (error) { console.error(error); });
-          }
-          return;
-        }
-
-        var bsPreview = event.target.closest('[data-bs-place]');
-        if (bsPreview) {
-          var previewParts = String(bsPreview.dataset.bsPlace || '').split(',');
-          var previewKey = previewParts[0] + ',' + previewParts[1];
-          if (state.bsPreviewAnchor !== previewKey) {
-            setBSPreview(Number(previewParts[0]), Number(previewParts[1]));
-            renderFun().catch(function (error) { console.error(error); });
-            return;
-          }
-        }
-
-        var bsPlace = event.target.closest('[data-bs-place]');
-        if (bsPlace) {
-          var placeParts = String(bsPlace.dataset.bsPlace || '').split(',');
-          setBSPreview(Number(placeParts[0]), Number(placeParts[1]));
-          if (placeBSShip(Number(placeParts[0]), Number(placeParts[1]))) {
-            renderFun().catch(function (error) { console.error(error); });
-          }
-          return;
-        }
-
-        var bsFire = event.target.closest('[data-bs-fire]');
-        if (bsFire) {
-          var fireParts = String(bsFire.dataset.bsFire || '').split(',');
-          if (fireBattleship(Number(fireParts[0]), Number(fireParts[1]))) {
-            renderFun().catch(function (error) { console.error(error); });
-          }
-        }
       });
 
       document.addEventListener('submit', function (event) {
@@ -11221,9 +11327,20 @@
           updateMadLibAnswer(event.target.value || '');
           return;
         }
+        if (event.target.id === 'funHangmanWordInput' || event.target.id === 'funHangmanHintInput') {
+          state.hangmanDraft = state.hangmanDraft || { word: '', hint: '' };
+          state.hangmanDraft[event.target.id === 'funHangmanWordInput' ? 'word' : 'hint'] = event.target.value || '';
+          return;
+        }
       });
 
       document.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && (event.target.id === 'funHangmanWordInput' || event.target.id === 'funHangmanHintInput')) {
+          event.preventDefault();
+          var hangmanGo = document.getElementById('funHangmanTwoStartBtn');
+          if (hangmanGo) hangmanGo.click();
+          return;
+        }
         if (event.key === 'Enter' && event.target.id === 'funMadLibAnswer') {
           event.preventDefault();
           var nextBtn = document.getElementById('funMadLibNextBtn');
