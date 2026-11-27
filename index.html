@@ -4179,8 +4179,13 @@
 
     .math-keypad {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
+    }
+
+    .gum-restart {
+      justify-content: center;
+      margin-top: 8px;
     }
 
     .math-key {
@@ -4200,11 +4205,6 @@
     .math-key:active {
       transform: scale(0.96);
       background: #fce7f3;
-    }
-
-    .math-key.secondary {
-      color: var(--muted);
-      font-size: 1.4rem;
     }
 
     .math-last {
@@ -9561,7 +9561,7 @@
         stopMathTimer();
         var player = currentTriviaPlayer();
         var prefs = mathPrefsFor(player);
-        state.math = { phase: 'setup', player: player, op: prefs.op, n: prefs.n, correct: 0, wrong: 0, startedAt: 0, endsAt: 0, q: null, typed: '', last: null, earned: false, time: 0, newBest: false };
+        state.math = { phase: 'setup', player: player, op: prefs.op, n: prefs.n, correct: 0, wrong: 0, startedAt: 0, endsAt: 0, q: null, last: null, earned: false, time: 0, newBest: false };
       }
 
       function setMathPlayer(name) {
@@ -9586,7 +9586,6 @@
           a = m.n; b = other; answer = a + b;
         }
         m.q = { a: a, b: b, other: other, answer: answer };
-        m.typed = '';
       }
 
       function startMath() {
@@ -9643,18 +9642,25 @@
         saveGumRecord(m);
       }
 
-      // Typing a digit; the answer is checked once it has as many digits as the right answer.
-      function typeMathDigit(digit) {
+      // Every possible answer for this number, smallest first. They stay in the same spots all round.
+      function mathAnswerOptions(m) {
+        var out = [];
+        if (m.op === 'minus') {
+          for (var d = 0; d <= GUM_TOP - m.n; d += 1) out.push(d);
+        } else {
+          for (var x = 1; x <= GUM_TOP; x += 1) out.push(m.n + x);
+        }
+        return out;
+      }
+
+      function answerMath(value) {
         var m = state.math;
         if (!m || m.phase !== 'playing' || !m.q) return;
         if (Date.now() >= m.endsAt) {
           finishMath();
           return;
         }
-        if (m.typed.length >= 2) return;
-        m.typed += String(digit);
-        if (m.typed.length < String(m.q.answer).length) return;
-        var right = Number(m.typed) === m.q.answer;
+        var right = Number(value) === m.q.answer;
         if (right) m.correct += 1;
         else m.wrong += 1;
         m.last = { right: right, text: m.q.a + (m.op === 'minus' ? ' − ' : ' + ') + m.q.b + ' = ' + m.q.answer };
@@ -9663,11 +9669,6 @@
           return;
         }
         nextMathQuestion();
-      }
-
-      function eraseMathDigit() {
-        var m = state.math;
-        if (m && m.phase === 'playing') m.typed = m.typed.slice(0, -1);
       }
 
       function kidLabelForMarker(marker) {
@@ -10978,19 +10979,17 @@
         if (m.phase === 'playing') {
           var pct = Math.round((m.correct / GUM_GOAL) * 100);
           var left = mathSecondsLeft();
-          var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'restart'];
           body = '<div class="math-bar"><strong>' + escapeBulletinHtml(m.player) + ' · ' + label + '</strong>' +
               '<span class="math-timer' + (left <= 10 ? ' low' : '') + '" id="mathTimer">' + left + 's</span></div>' +
             '<div class="gum-progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + GUM_GOAL + '" aria-valuenow="' + m.correct + '"><span style="width:' + pct + '%"></span></div>' +
             '<div class="gum-counts"><span>✅ ' + m.correct + ' / ' + GUM_GOAL + '</span><span class="' + (m.wrong ? 'gum-wrong' : '') + '">❌ ' + m.wrong + '</span></div>' +
-            '<div class="math-problem">' + m.q.a + ' ' + (m.op === 'minus' ? '−' : '+') + ' ' + m.q.b + ' = <span class="math-typed">' + (m.typed ? escapeBulletinHtml(m.typed) : '?') + '</span></div>' +
-            '<div class="math-keypad">' + keys.map(function (key) {
-              if (key === 'back') return '<button type="button" class="math-key secondary" data-math-key="back" aria-label="Erase">⌫</button>';
-              if (key === 'restart') return '<button type="button" class="math-key secondary" id="funMathRestartBtn" aria-label="Start over">↺</button>';
-              return '<button type="button" class="math-key" data-math-key="' + key + '">' + key + '</button>';
+            '<div class="math-problem">' + m.q.a + ' ' + (m.op === 'minus' ? '−' : '+') + ' ' + m.q.b + ' = <span class="math-typed">?</span></div>' +
+            '<div class="math-keypad">' + mathAnswerOptions(m).map(function (value) {
+              return '<button type="button" class="math-key" data-math-answer="' + value + '">' + value + '</button>';
             }).join('') + '</div>' +
             (m.last ? '<p class="math-last ' + (m.last.right ? 'right' : 'wrong') + '">' + (m.last.right ? '✓ ' : '✗ ') + escapeBulletinHtml(m.last.text) + '</p>' : '<p class="math-last">Go!</p>') +
-            (m.wrong ? '<p class="fun-meta gum-note">A mistake means no gum this round — keep practicing or tap ↺ to start over.</p>' : '');
+            (m.wrong ? '<p class="fun-meta gum-note">A mistake means no gum this round — keep practicing or start over.</p>' : '') +
+            '<div class="fun-actions gum-restart"><button type="button" class="fun-btn secondary" id="funMathRestartBtn">↺ Start Over</button></div>';
         } else if (m.phase === 'done') {
           var rec = gumRecords(m.player)[gumKey(m.op, m.n)] || {};
           var why = m.correct < GUM_GOAL ? 'Time ran out at ' + m.correct + ' of ' + GUM_GOAL + '.' : m.wrong + ' mistake' + (m.wrong === 1 ? '' : 's') + ' — it has to be perfect for gum.';
@@ -11466,7 +11465,7 @@
           return;
         }
 
-        var mathTarget = event.target.closest('[data-math-player], [data-math-op], [data-math-n], [data-math-key], #funMathStartBtn, #funMathSetupBtn, #funMathRestartBtn');
+        var mathTarget = event.target.closest('[data-math-player], [data-math-op], [data-math-n], [data-math-answer], #funMathStartBtn, #funMathSetupBtn, #funMathRestartBtn');
         if (mathTarget && state.math) {
           if (mathTarget.dataset.mathPlayer) setMathPlayer(mathTarget.dataset.mathPlayer);
           else if (mathTarget.dataset.mathOp) {
@@ -11476,8 +11475,7 @@
             var pickedN = Number(mathTarget.dataset.mathN);
             if (GUM_NUMBERS.indexOf(pickedN) >= 0) state.math.n = pickedN;
             saveMathPrefs(state.math);
-          } else if (mathTarget.dataset.mathKey === 'back') eraseMathDigit();
-          else if (mathTarget.dataset.mathKey) typeMathDigit(mathTarget.dataset.mathKey);
+          } else if (mathTarget.dataset.mathAnswer !== undefined) answerMath(mathTarget.dataset.mathAnswer);
           else if (mathTarget.id === 'funMathStartBtn' || mathTarget.id === 'funMathRestartBtn') startMath();
           else if (mathTarget.id === 'funMathSetupBtn') resetMath();
           renderFun().catch(function (error) { console.error(error); });
@@ -11638,22 +11636,6 @@
       });
 
       document.addEventListener('keydown', function (event) {
-        // Bubble Gum Math: a keyboard works too.
-        if (state.funView === 'math' && state.math && state.math.phase === 'playing' &&
-            !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName || '')) {
-          if (/^[0-9]$/.test(event.key)) {
-            event.preventDefault();
-            typeMathDigit(event.key);
-            renderFun().catch(function (error) { console.error(error); });
-            return;
-          }
-          if (event.key === 'Backspace') {
-            event.preventDefault();
-            eraseMathDigit();
-            renderFun().catch(function (error) { console.error(error); });
-            return;
-          }
-        }
         if (event.key === 'Enter' && (event.target.id === 'funHangmanWordInput' || event.target.id === 'funHangmanHintInput')) {
           event.preventDefault();
           var hangmanGo = document.getElementById('funHangmanTwoStartBtn');

@@ -74,7 +74,7 @@ async function readProblem(page) {
 }
 
 async function typeAnswer(page, value) {
-  for (const digit of String(value)) await page.click(`[data-math-key="${digit}"]`);
+  await page.click(`[data-math-answer="${value}"]`);
 }
 
 test('bubble gum math: +3 keeps 3 fixed, 15 right with no mistakes earns the gum', async ({ page }) => {
@@ -115,30 +115,46 @@ test('bubble gum math: −10 stays within 12 and a mistake means no gum', async 
     expect(b).toBe(10);
     expect(a).toBeGreaterThanOrEqual(10);
     expect(a).toBeLessThanOrEqual(12);
-    // Miss the first one on purpose (answers here are 0–2, so 9 is always wrong).
-    await typeAnswer(page, i === 0 ? 9 : a - b);
+    // Miss the first one on purpose by tapping a different button (answers here are 0–2).
+    await typeAnswer(page, i === 0 ? (a - b + 1) % 3 : a - b);
   }
   await expect(page.locator('.gum-title')).toHaveText('So close!');
   await expect(page.locator('.arcade-big')).toContainText('1 mistake');
 });
 
-test('bubble gum math: time runs out after 45 seconds; erase and keyboard work', async ({ page }) => {
+test('bubble gum math: every answer is on screen and the buttons never move', async ({ page }) => {
+  await page.click('[data-fun-open="math"]');
+  await page.click('[data-math-op="plus"]');
+  await page.click('[data-math-n="1"]');
+  await page.click('#funMathStartBtn');
+  const answers = () => page.locator('[data-math-answer]').allTextContents();
+  const first = await answers();
+  expect(first).toEqual(['2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13']);
+  for (let i = 0; i < 4; i++) {
+    const { a, b } = await readProblem(page);
+    await typeAnswer(page, a + b);
+    expect(await answers()).toEqual(first);
+  }
+
+  await page.click('#funMathRestartBtn');
+  await page.click('[data-fun-open="home"]');
+  await page.click('[data-fun-open="math"]');
+  await page.click('[data-math-op="minus"]');
+  await page.click('[data-math-n="10"]');
+  await page.click('#funMathStartBtn');
+  expect(await answers()).toEqual(['0', '1', '2']);
+});
+
+test('bubble gum math: time runs out after 45 seconds', async ({ page }) => {
   await page.clock.install();
   await page.goto('/?play=pops');
   await page.click('[data-fun-open="math"]');
   await page.click('[data-math-op="plus"]');
   await page.click('[data-math-n="1"]');
   await page.click('#funMathStartBtn');
-
-  let { a, b } = await readProblem(page);
-  // Type a wrong first digit for a two-digit answer, erase it, then answer with the keyboard.
-  if (a + b >= 10) {
-    await page.click('[data-math-key="9"]');
-    await page.click('[data-math-key="back"]');
-  }
-  await page.keyboard.type(String(a + b));
+  const { a, b } = await readProblem(page);
+  await typeAnswer(page, a + b);
   await expect(page.locator('.gum-counts')).toContainText('✅ 1 / 15');
-
   await page.clock.fastForward(46000);
   await expect(page.locator('.arcade-big')).toContainText('Time ran out at 1 of 15');
 });
