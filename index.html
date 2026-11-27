@@ -27,6 +27,11 @@
     }
   </script>
   <style>
+    /* Pops' link: everything a size up, easier to read. Fonts are rem-based, so this scales the page. */
+    html.guest-play {
+      font-size: 125%;
+    }
+
     .guest-play .header-actions,
     .guest-play #headerSettingsPanel,
     .guest-play #familyLabel,
@@ -4111,6 +4116,25 @@
 
     .solo-player-row .arcade-level-chips {
       flex-wrap: wrap;
+    }
+
+    .math-stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .math-stepper .level-chip {
+      min-width: 44px;
+      min-height: 44px;
+      font-size: var(--font-lg);
+    }
+
+    .math-limit {
+      min-width: 2ch;
+      text-align: center;
+      font-size: var(--font-lg);
+      font-variant-numeric: tabular-nums;
     }
 
     .math-bar {
@@ -9031,7 +9055,7 @@
         }
         if (ARCADE_GAMES[activityId]) resetArcade(activityId);
         if (activityId === 'math') resetMath();
-        if (activityId === 'trivia' && state.triviaFor !== currentTriviaPlayer()) startTrivia();
+        if (activityId === 'trivia' && state.triviaFor !== triviaPlayerName()) startTrivia();
         state.funView = activityId || 'home';
         renderFun().catch(function (error) { console.error(error); });
       }
@@ -9158,7 +9182,7 @@
       // Kids' ages as of AGES_AS_OF; each year after that adds one, so the
       // question levels grow with them. Anyone not listed counts as 6+.
       var AGES_AS_OF = '2026-11-26';
-      var KID_AGES = { Alex: 7, Louisa: 5, Declan: 4, Bennie: 2 };
+      var KID_AGES = { Alex: 7, Louisa: 5, Declan: 4, Bennie: 2, Caroline: 1 };
 
       function playerAge(name) {
         if (!Object.prototype.hasOwnProperty.call(KID_AGES, name)) return null;
@@ -9234,19 +9258,31 @@
         return state.triviaPlayer;
       }
 
+      // Pops sits trivia out; if he's the current player elsewhere, trivia uses the first kid.
+      function triviaRoster() {
+        return gameRoster().filter(function (name) { return name !== 'Pops'; });
+      }
+
+      function triviaPlayerName() {
+        var roster = triviaRoster();
+        var current = currentTriviaPlayer();
+        if (roster.indexOf(current) >= 0) return current;
+        return roster.filter(function (name) { return playerAge(name) !== null; })[0] || roster[0];
+      }
+
       function currentTriviaQuestion() {
-        var list = triviaPool(currentTriviaPlayer());
+        var list = triviaPool(triviaPlayerName());
         return list[state.triviaIndex % list.length];
       }
 
       function setTriviaPlayer(name) {
-        if (setSoloPlayer(name)) startTrivia();
+        if (triviaRoster().indexOf(name) >= 0 && setSoloPlayer(name)) startTrivia();
       }
 
       function startTrivia() {
-        if (!triviaPool(currentTriviaPlayer()).length) return;
-        state.triviaFor = currentTriviaPlayer();
-        state.triviaIndex = pickTriviaIndex(currentTriviaPlayer());
+        if (!triviaPool(triviaPlayerName()).length) return;
+        state.triviaFor = triviaPlayerName();
+        state.triviaIndex = pickTriviaIndex(triviaPlayerName());
         state.triviaScore = 0;
         state.triviaAnswered = false;
         state.triviaSelectedChoice = -1;
@@ -9262,41 +9298,52 @@
         if (question && Number(choiceIndex) === Number(question.answer)) {
           state.triviaScore += 1;
         }
-        if (question) markTriviaSeen(currentTriviaPlayer(), question);
+        if (question) markTriviaSeen(triviaPlayerName(), question);
         writeFunState('triviaScore', state.triviaScore);
       }
 
       function nextTrivia() {
-        if (!triviaPool(currentTriviaPlayer()).length) return;
-        state.triviaIndex = pickTriviaIndex(currentTriviaPlayer());
+        if (!triviaPool(triviaPlayerName()).length) return;
+        state.triviaIndex = pickTriviaIndex(triviaPlayerName());
         state.triviaAnswered = false;
         state.triviaSelectedChoice = -1;
         writeFunState('triviaIndex', state.triviaIndex);
       }
 
-      // ── Math Dash: plus or minus facts up to a chosen number, as many as you can in 60 seconds ──
+      // ── Math Dash: plus or minus, as many as you can in 60 seconds ──
+      // Each player sets how big the first and second numbers can go (12 and 3 → up to 12 + 3).
       var MATH_SECONDS = 60;
-      var MATH_MAXES = [5, 10, 20];
+      var MATH_LIMIT_MIN = 1;
+      var MATH_LIMIT_MAX = 20;
+
+      function clampMathLimit(value, fallback) {
+        var n = Math.round(Number(value));
+        if (!isFinite(n)) return fallback;
+        return Math.min(MATH_LIMIT_MAX, Math.max(MATH_LIMIT_MIN, n));
+      }
 
       function mathPrefsFor(name) {
         var prefs = readFunState('mathPrefs', {});
         var saved = prefs && typeof prefs === 'object' ? prefs[name] : null;
         var age = playerAge(name);
+        var fallback = age !== null && age <= 5 ? 5 : 10;
+        if (saved && saved.max && !saved.max1) saved.max1 = saved.max2 = saved.max;
         return {
           op: saved && saved.op === 'minus' ? 'minus' : 'plus',
-          max: saved && MATH_MAXES.indexOf(Number(saved.max)) >= 0 ? Number(saved.max) : (age !== null && age <= 5 ? 5 : 10)
+          max1: clampMathLimit(saved && saved.max1, fallback),
+          max2: clampMathLimit(saved && saved.max2, fallback)
         };
       }
 
-      function saveMathPrefs(name, op, max) {
+      function saveMathPrefs(m) {
         var prefs = readFunState('mathPrefs', {});
         if (!prefs || typeof prefs !== 'object') prefs = {};
-        prefs[name] = { op: op, max: max };
+        prefs[m.player] = { op: m.op, max1: m.max1, max2: m.max2 };
         writeFunState('mathPrefs', prefs);
       }
 
       function mathBestKey(m) {
-        return m.player + '|' + m.op + '|' + m.max;
+        return m.player + '|' + m.op + '|' + m.max1 + '|' + m.max2;
       }
 
       function mathBest(m) {
@@ -9308,7 +9355,7 @@
         stopMathTimer();
         var player = currentTriviaPlayer();
         var prefs = mathPrefsFor(player);
-        state.math = { phase: 'setup', player: player, op: prefs.op, max: prefs.max, score: 0, misses: 0, endsAt: 0, q: null, last: null, newBest: false };
+        state.math = { phase: 'setup', player: player, op: prefs.op, max1: prefs.max1, max2: prefs.max2, score: 0, misses: 0, endsAt: 0, q: null, last: null, newBest: false };
       }
 
       function setMathPlayer(name) {
@@ -9324,12 +9371,12 @@
         var a, b, answer;
         do {
           if (m.op === 'minus') {
-            a = randomInt(0, m.max);
-            b = randomInt(0, a);
+            a = randomInt(0, m.max1);
+            b = randomInt(0, Math.min(a, m.max2));
             answer = a - b;
           } else {
-            a = randomInt(0, m.max);
-            b = randomInt(0, m.max);
+            a = randomInt(0, m.max1);
+            b = randomInt(0, m.max2);
             answer = a + b;
           }
         } while (m.q && m.q.a === a && m.q.b === b);
@@ -9345,7 +9392,7 @@
 
       function startMath() {
         var m = state.math;
-        saveMathPrefs(m.player, m.op, m.max);
+        saveMathPrefs(m);
         m.phase = 'playing';
         m.score = 0;
         m.misses = 0;
@@ -10684,12 +10731,21 @@
       }
 
       // One player at a time (Trivia, Math Dash): a row of name chips.
-      function renderSoloPlayerRow(attr) {
-        var current = currentTriviaPlayer();
+      function renderSoloPlayerRow(attr, roster, current) {
+        roster = roster || gameRoster();
+        current = current || currentTriviaPlayer();
         return '<div class="arcade-level-row solo-player-row"><span class="fun-meta">Who\'s playing?</span><div class="arcade-level-chips">' +
-          gameRoster().map(function (name) {
+          roster.map(function (name) {
             return '<button type="button" class="level-chip' + (name === current ? ' active' : '') + '" ' + attr + '="' + escapeBulletinHtml(name) + '">' + escapeBulletinHtml(name) + '</button>';
           }).join('') +
+        '</div></div>';
+      }
+
+      function renderMathStepper(field, label, value) {
+        return '<div class="arcade-level-row math-stepper-row"><span class="fun-meta">' + label + '</span><div class="math-stepper">' +
+          '<button type="button" class="level-chip" data-math-step="' + field + ':-1" aria-label="' + label + ' smaller"' + (value <= MATH_LIMIT_MIN ? ' disabled' : '') + '>−</button>' +
+          '<strong class="math-limit" data-math-limit="' + field + '">' + value + '</strong>' +
+          '<button type="button" class="level-chip" data-math-step="' + field + ':1" aria-label="' + label + ' bigger"' + (value >= MATH_LIMIT_MAX ? ' disabled' : '') + '>+</button>' +
         '</div></div>';
       }
 
@@ -10710,7 +10766,7 @@
         } else if (m.phase === 'done') {
           body = '<div class="mm-status game-won"><strong class="alex">' + escapeBulletinHtml(m.player) + ' got ' + m.score + ' right! 🎉</strong></div>' +
             '<p class="arcade-big">' + (m.newBest ? '⭐ New best!' : 'Best: ' + mathBest(m)) + '</p>' +
-            '<p class="fun-meta">' + sign + ' up to ' + m.max + ' · ' + m.misses + ' missed</p>' +
+            '<p class="fun-meta">Up to ' + m.max1 + ' ' + sign + ' ' + m.max2 + ' · ' + m.misses + ' missed</p>' +
             '<div class="fun-actions"><button type="button" class="fun-btn" id="funMathStartBtn">Play Again</button><button type="button" class="fun-btn secondary" id="funMathSetupBtn">Change Player</button></div>';
         } else {
           body = renderSoloPlayerRow('data-math-player') +
@@ -10718,10 +10774,9 @@
               '<button type="button" class="level-chip' + (m.op === 'plus' ? ' active' : '') + '" data-math-op="plus">+ Plus</button>' +
               '<button type="button" class="level-chip' + (m.op === 'minus' ? ' active' : '') + '" data-math-op="minus">− Minus</button>' +
             '</div></div>' +
-            '<div class="arcade-level-row"><span class="fun-meta">Numbers up to</span><div class="arcade-level-chips">' + MATH_MAXES.map(function (max) {
-              return '<button type="button" class="level-chip' + (max === m.max ? ' active' : '') + '" data-math-max="' + max + '">' + max + '</button>';
-            }).join('') + '</div></div>' +
-            '<p class="arcade-how">' + (m.op === 'minus' ? 'Take-aways like ' + m.max + ' − ' + Math.ceil(m.max / 2) : 'Sums up to ' + m.max + ' + ' + m.max) + '. How many can you get in ' + MATH_SECONDS + ' seconds?</p>' +
+            renderMathStepper('max1', 'First number up to', m.max1) +
+            renderMathStepper('max2', 'Second number up to', m.max2) +
+            '<p class="arcade-how">Biggest problem: <strong>' + m.max1 + ' ' + sign + ' ' + (m.op === 'minus' ? Math.min(m.max1, m.max2) : m.max2) + '</strong>. How many can you get in ' + MATH_SECONDS + ' seconds?</p>' +
             '<div class="fun-actions"><button type="button" class="fun-btn" id="funMathStartBtn">Start</button></div>' +
             '<p class="fun-meta">Best for ' + escapeBulletinHtml(m.player) + ': ' + mathBest(m) + '</p>';
         }
@@ -10730,7 +10785,7 @@
       }
 
       function renderTriviaActivity(container) {
-        var deck = triviaDeck(currentTriviaPlayer());
+        var deck = triviaDeck(triviaPlayerName());
         var question = currentTriviaQuestion();
         var answered = state.triviaAnswered;
         var selected = state.triviaSelectedChoice;
@@ -10750,7 +10805,7 @@
             '<h2>🧠 Trivia</h2>' +
             '<span class="trivia-score">Score: ' + state.triviaScore + '</span>' +
           '</div>' +
-          renderSoloPlayerRow('data-trivia-player') +
+          renderSoloPlayerRow('data-trivia-player', triviaRoster(), triviaPlayerName()) +
           '<p class="fun-meta trivia-level">' + escapeBulletinHtml(deck.label) + '</p>' +
           '<article class="fun-card">' +
             '<div class="trivia-question">' + escapeBulletinHtml(question.question) + '</div>' +
@@ -11169,11 +11224,17 @@
           return;
         }
 
-        var mathTarget = event.target.closest('[data-math-player], [data-math-op], [data-math-max], [data-math-choice], #funMathStartBtn, #funMathSetupBtn');
+        var mathTarget = event.target.closest('[data-math-player], [data-math-op], [data-math-step], [data-math-choice], #funMathStartBtn, #funMathSetupBtn');
         if (mathTarget && state.math) {
           if (mathTarget.dataset.mathPlayer) setMathPlayer(mathTarget.dataset.mathPlayer);
           else if (mathTarget.dataset.mathOp) state.math.op = mathTarget.dataset.mathOp === 'minus' ? 'minus' : 'plus';
-          else if (mathTarget.dataset.mathMax) state.math.max = MATH_MAXES.indexOf(Number(mathTarget.dataset.mathMax)) >= 0 ? Number(mathTarget.dataset.mathMax) : state.math.max;
+          else if (mathTarget.dataset.mathStep) {
+            var step = mathTarget.dataset.mathStep.split(':');
+            if (step[0] === 'max1' || step[0] === 'max2') {
+              state.math[step[0]] = clampMathLimit(state.math[step[0]] + Number(step[1]), state.math[step[0]]);
+              saveMathPrefs(state.math);
+            }
+          }
           else if (mathTarget.dataset.mathChoice !== undefined) answerMath(mathTarget.dataset.mathChoice);
           else if (mathTarget.id === 'funMathStartBtn') startMath();
           else if (mathTarget.id === 'funMathSetupBtn') resetMath();

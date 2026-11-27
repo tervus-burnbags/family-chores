@@ -66,21 +66,23 @@ test('trivia questions follow who is playing', async ({ page }) => {
   }
 });
 
-test('math dash: plus up to 10, counts right answers in 60 seconds', async ({ page }) => {
+test('math dash: set first and second numbers, count right answers in 60 seconds', async ({ page }) => {
   await page.clock.install();
   await page.goto('/?play=pops');
   await page.click('[data-fun-open="math"]');
   await page.click('[data-math-player="Alex"]');
   await page.click('[data-math-op="plus"]');
-  await page.click('[data-math-max="10"]');
-  await expect(page.locator('.arcade-how')).toContainText('10 + 10');
+  // Alex starts at 10 and 10; bring the second number down to 3.
+  await expect(page.locator('[data-math-limit="max1"]')).toHaveText('10');
+  for (let i = 0; i < 7; i++) await page.click('[data-math-step="max2:-1"]');
+  await expect(page.locator('[data-math-limit="max2"]')).toHaveText('3');
+  await expect(page.locator('.arcade-how')).toContainText('10 + 3');
   await page.click('#funMathStartBtn');
 
   for (let i = 0; i < 3; i++) {
-    const text = await page.locator('.math-problem').textContent();
-    const [a, b] = text.match(/\d+/g).map(Number);
+    const [a, b] = (await page.locator('.math-problem').textContent()).match(/\d+/g).map(Number);
     expect(a).toBeLessThanOrEqual(10);
-    expect(b).toBeLessThanOrEqual(10);
+    expect(b).toBeLessThanOrEqual(3);
     await page.click(`[data-math-choice="${a + b}"]`);
   }
   await expect(page.locator('.math-bar')).toContainText('✅ 3');
@@ -88,17 +90,25 @@ test('math dash: plus up to 10, counts right answers in 60 seconds', async ({ pa
   await page.clock.fastForward(61000);
   await expect(page.locator('.mm-status')).toContainText('Alex got 3 right');
   await expect(page.locator('.arcade-big')).toContainText('New best');
+  await expect(page.locator('.fun-meta').last()).toContainText('Up to 10 + 3');
+
+  // Settings are remembered for Alex.
+  await page.click('#funMathSetupBtn');
+  await expect(page.locator('[data-math-limit="max2"]')).toHaveText('3');
 });
 
-test('math dash: minus never goes below zero', async ({ page }) => {
+test('math dash: minus 12 and 3 never goes below zero', async ({ page }) => {
   await page.click('[data-fun-open="math"]');
   await page.click('[data-math-op="minus"]');
-  await page.click('[data-math-max="5"]');
+  // Declan starts at 5 and 5.
+  for (let i = 0; i < 7; i++) await page.click('[data-math-step="max1:1"]');
+  for (let i = 0; i < 2; i++) await page.click('[data-math-step="max2:-1"]');
+  await expect(page.locator('.arcade-how')).toContainText('12 − 3');
   await page.click('#funMathStartBtn');
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 10; i++) {
     const [a, b] = (await page.locator('.math-problem').textContent()).match(/\d+/g).map(Number);
-    expect(a).toBeLessThanOrEqual(5);
-    expect(b).toBeLessThanOrEqual(a);
+    expect(a).toBeLessThanOrEqual(12);
+    expect(b).toBeLessThanOrEqual(Math.min(a, 3));
     await page.click(`[data-math-choice="${a - b}"]`);
   }
 });
@@ -146,14 +156,45 @@ test('mad libs follow who is playing', async ({ page }) => {
   await page.click('[data-fun-open="madlibs"]');
   const little = await page.evaluate(() => KID_MADLIBS_LITTLE.map((t) => t.title));
   const big = await page.evaluate(() => KID_MADLIBS.map((t) => t.title));
-  const title = async () => (await page.locator('.fun-shell').textContent());
+  // The story title shows in an h4 or the card's subtitle; compare exact titles.
+  const shownTitles = () => page.locator('.fun-shell h4, .fun-shell .fun-meta').allTextContents();
 
   await page.click('[data-madlib-player="Bennie"]');
-  let text = await title();
-  expect(little.some((t) => text.includes(t))).toBe(true);
+  expect((await shownTitles()).some((t) => little.includes(t.trim()))).toBe(true);
 
   await page.click('[data-madlib-player="Alex"]');
-  text = await title();
-  expect(big.some((t) => text.includes(t))).toBe(true);
-  expect(little.some((t) => text.includes(t))).toBe(false);
+  const alex = (await shownTitles()).map((t) => t.trim());
+  expect(alex.some((t) => big.includes(t))).toBe(true);
+  expect(alex.some((t) => little.includes(t))).toBe(false);
+});
+
+test('trivia: Pops sits out, Caroline gets picture questions', async ({ page }) => {
+  await page.click('[data-fun-open="trivia"]');
+  await expect(page.locator('[data-trivia-player]')).toHaveText(['Declan', 'Bennie', 'Alex', 'Louisa', 'Caroline']);
+  await page.click('[data-trivia-player="Caroline"]');
+  await expect(page.locator('.trivia-level')).toHaveText('Tap the picture');
+
+  // Picking Pops in Math Dash doesn't put him in trivia.
+  await page.click('[data-fun-open="home"]');
+  await page.click('[data-fun-open="math"]');
+  await page.click('[data-math-player="Pops"]');
+  await page.click('[data-fun-open="home"]');
+  await page.click('[data-fun-open="trivia"]');
+  await expect(page.locator('.level-chip.active[data-trivia-player]')).not.toHaveText('Pops');
+});
+
+test('text is bigger on the Pops link only, and nothing overflows', async ({ page }) => {
+  const size = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  expect(size).toBeGreaterThan(18);
+  const screens = ['home', 'trivia', 'math', 'hangman', 'madlibs', 'ttt', 'connect4', 'memory', 'snake'];
+  for (const id of screens) {
+    if (id !== 'home') await page.click(`[data-fun-open="${id}"]`);
+    if (id === 'hangman') await page.click('#funHangmanStartBtn');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, id).toBeLessThanOrEqual(0);
+    if (id !== 'home') await page.click('[data-fun-open="home"]');
+  }
+  await page.goto('/');
+  const normal = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  expect(normal).toBe(16);
 });
