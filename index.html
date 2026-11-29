@@ -15,21 +15,34 @@
   <script>
     // Pops' link (?play=pops) opens the Fun games and nothing else: no family code,
     // no Firebase sign-in, no other tabs. Scores and wins stay on his own phone.
-    window.GUEST_PLAY = new URLSearchParams(location.search).has('play');
-    if (window.GUEST_PLAY) {
+    // Alex's and Louisa's links (?gum=alex, ?gum=louisa) are the same idea but open
+    // only Bubble Gum Math, with the school rules (30 in 90 seconds).
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var gumKid = String(params.get('gum') || '').toLowerCase();
+      window.GUM_ONLY = gumKid === 'alex' ? 'Alex' : (gumKid === 'louisa' ? 'Louisa' : '');
+      window.GUEST_PLAY = params.has('play') || Boolean(window.GUM_ONLY);
+      if (!window.GUEST_PLAY) return;
+      var appName = window.GUM_ONLY ? window.GUM_ONLY + "'s Bubble Gum Math" : "Pops' Games";
       document.documentElement.classList.add('guest-play');
-      document.title = "Pops' Games";
-      document.querySelector('link[rel="manifest"]').setAttribute('href', 'play-manifest.json');
+      if (window.GUM_ONLY) document.documentElement.classList.add('gum-only');
+      document.title = appName;
+      document.querySelector('link[rel="manifest"]').setAttribute('href', window.GUM_ONLY ? 'gum-' + gumKid + '-manifest.json' : 'play-manifest.json');
       var guestAppTitle = document.createElement('meta');
       guestAppTitle.name = 'apple-mobile-web-app-title';
-      guestAppTitle.content = "Pops' Games";
+      guestAppTitle.content = window.GUM_ONLY ? window.GUM_ONLY + "'s Gum Math" : appName;
       document.head.appendChild(guestAppTitle);
-    }
+    })();
   </script>
   <style>
     /* Pops' link: everything a size up, easier to read. Fonts are rem-based, so this scales the page. */
-    html.guest-play {
+    html.guest-play:not(.gum-only) {
       font-size: 125%;
+    }
+
+    /* The kids' Bubble Gum Math links have nowhere else to go. */
+    .gum-only .fun-back-btn {
+      display: none !important;
     }
 
     .guest-play .header-actions,
@@ -4218,6 +4231,57 @@
     .math-last.right { color: #15803d; }
     .math-last.wrong { color: var(--danger); }
 
+    .gum-hello {
+      margin: 0 0 8px;
+      font-size: var(--font-lg);
+      font-weight: 800;
+      color: #be185d;
+    }
+
+    .gum-coach {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 2px solid #f9a8d4;
+      border-radius: var(--radius-md);
+      background: #fdf2f8;
+      text-align: left;
+    }
+
+    .gum-coach h3 {
+      margin: 0 0 6px;
+      font-size: var(--font-md);
+      color: #be185d;
+    }
+
+    .gum-coach p {
+      margin: 6px 0;
+    }
+
+    .gum-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .gum-fact {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      border: 1px solid #f9a8d4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gum-fact small {
+      color: var(--muted);
+    }
+
+    .gum-tip {
+      font-weight: 700;
+    }
+
     .gum-note {
       text-align: center;
     }
@@ -6255,8 +6319,8 @@
     registerServiceWorker();
     if (window.GUEST_PLAY) {
       // Games only: never sign in or touch the family database.
-      document.getElementById('headerTitle').textContent = "Pops' Games";
-      document.querySelector('.brand-icon').innerHTML = '&#127918;';
+      document.getElementById('headerTitle').textContent = document.title;
+      document.querySelector('.brand-icon').innerHTML = window.GUM_ONLY ? '&#127852;' : '&#127918;';
       document.addEventListener('DOMContentLoaded', function () { window.switchView('fun'); });
     } else {
     bindFamilyActions();
@@ -8889,6 +8953,7 @@
 
       // Everyone who can be picked as a player: the parents, then each kid.
       function gameRoster() {
+        if (window.GUM_ONLY) return [window.GUM_ONLY];
         if (window.GUEST_PLAY) return ['Pops', 'Declan', 'Bennie', 'Alex', 'Louisa', 'Caroline'];
         var phase = runtime();
         var kids = (phase && phase.currentConfig && phase.currentConfig.kids) || {};
@@ -9258,7 +9323,7 @@
       }
 
       function returnToFunHome() {
-        if (state.funView === 'home') return false;
+        if (window.GUM_ONLY || state.funView === 'home') return false;
         state.funView = 'home';
         renderFun().catch(function (error) { console.error(error); });
         return true;
@@ -9509,28 +9574,35 @@
 
       // ── Bubble Gum Math: one number stays the same (1–10), the other is random 1–12.
       // Get GUM_GOAL right with no mistakes within GUM_SECONDS to earn that number's bubble gum.
-      var GUM_GOAL = 15;
-      var GUM_SECONDS = 45;
+      // Alex's and Louisa's own links use the school rules (30 in 90); everywhere else it's 15 in 45.
+      var GUM_GOAL = window.GUM_ONLY ? 30 : 15;
+      var GUM_SECONDS = window.GUM_ONLY ? 90 : 45;
       var GUM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
       var GUM_TOP = 12;
+      // Gum earned under the school rules is kept apart from the shorter game's gum.
+      var GUM_STORE = window.GUM_ONLY ? 'gumSchool' : 'gum';
+      var GUM_FACT_HISTORY = 6;
 
       function gumKey(op, n) {
         return op + '|' + n;
       }
 
       function gumRecords(name) {
-        var all = readFunState('gum', {});
+        var all = readFunState(GUM_STORE, {});
         var mine = all && typeof all === 'object' ? all[name] : null;
         return mine && typeof mine === 'object' ? mine : {};
       }
 
       function saveGumRecord(m) {
-        var all = readFunState('gum', {});
+        var all = readFunState(GUM_STORE, {});
         if (!all || typeof all !== 'object') all = {};
         var mine = all[m.player] && typeof all[m.player] === 'object' ? all[m.player] : {};
         var key = gumKey(m.op, m.n);
         var rec = mine[key] && typeof mine[key] === 'object' ? mine[key] : {};
         rec.tries = Number(rec.tries || 0) + 1;
+        rec.bestStreak = Math.max(Number(rec.bestStreak || 0), gumLongestStreak(m.log));
+        var answered = m.log.length;
+        if (answered) rec.lastPace = Math.round((m.log.reduce(function (sum, item) { return sum + item.ms; }, 0) / answered) / 100) / 10;
         if (m.earned) {
           rec.earned = Number(rec.earned || 0) + 1;
           m.newBest = !rec.bestTime || m.time < rec.bestTime;
@@ -9538,7 +9610,70 @@
         }
         mine[key] = rec;
         all[m.player] = mine;
-        writeFunState('gum', all);
+        writeFunState(GUM_STORE, all);
+        saveGumFacts(m);
+      }
+
+      function gumLongestStreak(log) {
+        var best = 0;
+        var run = 0;
+        log.forEach(function (item) {
+          run = item.right ? run + 1 : 0;
+          if (run > best) best = run;
+        });
+        return best;
+      }
+
+      // Each fact keeps its last few results: seconds taken when right, -1 when missed.
+      function gumFactKey(op, a, b) {
+        return op + '|' + a + '|' + b;
+      }
+
+      function gumFacts(name) {
+        var all = readFunState('gumFacts', {});
+        var mine = all && typeof all === 'object' ? all[name] : null;
+        return mine && typeof mine === 'object' ? mine : {};
+      }
+
+      function saveGumFacts(m) {
+        if (!m.log.length) return;
+        var all = readFunState('gumFacts', {});
+        if (!all || typeof all !== 'object') all = {};
+        var mine = all[m.player] && typeof all[m.player] === 'object' ? all[m.player] : {};
+        m.log.forEach(function (item) {
+          var key = gumFactKey(m.op, item.a, item.b);
+          var list = Array.isArray(mine[key]) ? mine[key] : [];
+          list.push(item.right ? Math.round(item.ms / 100) / 10 : -1);
+          mine[key] = list.slice(-GUM_FACT_HISTORY);
+        });
+        all[m.player] = mine;
+        writeFunState('gumFacts', all);
+      }
+
+      function gumFactText(op, a, b) {
+        return a + (op === 'minus' ? ' − ' : ' + ') + b + ' = ' + (op === 'minus' ? a - b : a + b);
+      }
+
+      // The facts worth practicing for one number: recent misses first, then the slow ones.
+      // "Slow" means slower than the pace the goal needs (3 seconds each).
+      function gumTrickyFacts(name, op, n, limit) {
+        var facts = gumFacts(name);
+        var pace = GUM_SECONDS / GUM_GOAL;
+        var out = [];
+        Object.keys(facts).forEach(function (key) {
+          var parts = key.split('|');
+          var a = Number(parts[1]);
+          var b = Number(parts[2]);
+          if (parts[0] !== op || (op === 'minus' ? b : a) !== n) return;
+          var list = Array.isArray(facts[key]) ? facts[key] : [];
+          var misses = list.filter(function (v) { return v < 0; }).length;
+          var times = list.filter(function (v) { return v >= 0; });
+          var avg = times.length ? times.reduce(function (x, y) { return x + y; }, 0) / times.length : 0;
+          if (!misses && avg <= pace) return;
+          out.push({ a: a, b: b, misses: misses, avg: Math.round(avg * 10) / 10, score: misses * 100 + avg });
+        });
+        out.sort(function (x, y) { return y.score - x.score; });
+        return out.slice(0, limit || 4);
       }
 
       function mathPrefsFor(name) {
@@ -9561,7 +9696,7 @@
         stopMathTimer();
         var player = currentTriviaPlayer();
         var prefs = mathPrefsFor(player);
-        state.math = { phase: 'setup', player: player, op: prefs.op, n: prefs.n, correct: 0, wrong: 0, startedAt: 0, endsAt: 0, q: null, last: null, earned: false, time: 0, newBest: false };
+        state.math = { phase: 'setup', player: player, op: prefs.op, n: prefs.n, correct: 0, wrong: 0, startedAt: 0, endsAt: 0, q: null, last: null, earned: false, time: 0, newBest: false, log: [] };
       }
 
       function setMathPlayer(name) {
@@ -9585,7 +9720,7 @@
         } else {
           a = m.n; b = other; answer = a + b;
         }
-        m.q = { a: a, b: b, other: other, answer: answer };
+        m.q = { a: a, b: b, other: other, answer: answer, shownAt: Date.now() };
       }
 
       function startMath() {
@@ -9598,6 +9733,7 @@
         m.earned = false;
         m.newBest = false;
         m.q = null;
+        m.log = [];
         m.startedAt = Date.now();
         m.endsAt = m.startedAt + GUM_SECONDS * 1000;
         nextMathQuestion();
@@ -9663,6 +9799,7 @@
         var right = Number(value) === m.q.answer;
         if (right) m.correct += 1;
         else m.wrong += 1;
+        m.log.push({ a: m.q.a, b: m.q.b, answer: m.q.answer, picked: Number(value), right: right, ms: Date.now() - m.q.shownAt });
         m.last = { right: right, text: m.q.a + (m.op === 'minus' ? ' − ' : ' + ') + m.q.b + ' = ' + m.q.answer };
         if (m.correct >= GUM_GOAL) {
           finishMath();
@@ -10970,6 +11107,75 @@
         '</div>';
       }
 
+      function gumFactChips(list, describe) {
+        return '<div class="gum-facts">' + list.map(function (item) {
+          return '<span class="gum-fact"><strong>' + escapeBulletinHtml(gumFactText(state.math.op, item.a, item.b)) + '</strong>' +
+            '<small>' + escapeBulletinHtml(describe(item)) + '</small></span>';
+        }).join('') + '</div>';
+      }
+
+      // "What to work on" before a round: streak, speed, the tricky facts, and the next gum.
+      function renderGumCoach(m) {
+        var sign = m.op === 'minus' ? '−' : '+';
+        var label = sign + m.n;
+        var pace = GUM_SECONDS / GUM_GOAL;
+        var records = gumRecords(m.player);
+        var rec = records[gumKey(m.op, m.n)] || {};
+        var lines = [];
+        if (!rec.tries) {
+          lines.push('Play ' + label + ' once and this will show what to practice.');
+        } else {
+          if (rec.earned) lines.push('You have the ' + label + ' gum! Best time: ' + rec.bestTime + ' seconds.');
+          else lines.push('Best streak on ' + label + ': <strong>' + (rec.bestStreak || 0) + ' in a row</strong>. The gum needs ' + GUM_GOAL + '.');
+          if (rec.lastPace) {
+            lines.push(rec.lastPace <= pace
+              ? 'Speed: ' + rec.lastPace + ' seconds each. Fast enough!'
+              : 'Speed: ' + rec.lastPace + ' seconds each. Aim for ' + pace + ' seconds to get ' + GUM_GOAL + ' in ' + GUM_SECONDS + '.');
+          }
+        }
+        var tricky = gumTrickyFacts(m.player, m.op, m.n, 4);
+        var next = GUM_NUMBERS.filter(function (n) { return !(records[gumKey(m.op, n)] || {}).earned; })[0];
+        var nextLine = !next
+          ? 'You\'ve earned every ' + (m.op === 'minus' ? 'minus' : 'plus') + ' gum!'
+          : (next !== m.n ? 'Next gum to earn: <strong>' + sign + next + '</strong>' : '');
+        return '<section class="gum-coach" aria-label="What to work on"><h3>📝 What to work on</h3>' +
+          lines.map(function (line) { return '<p>' + line + '</p>'; }).join('') +
+          (tricky.length ? '<p>Practice these:</p>' + gumFactChips(tricky, function (item) {
+            return item.misses ? 'missed ' + item.misses + (item.misses === 1 ? ' time' : ' times') : item.avg + 's';
+          }) : '') +
+          (nextLine ? '<p>' + nextLine + '</p>' : '') +
+        '</section>';
+      }
+
+      // After a round: what was missed, what was slow, and one tip.
+      function renderGumRoundReview(m) {
+        if (!m.log.length) return '';
+        var pace = GUM_SECONDS / GUM_GOAL;
+        var missed = m.log.filter(function (item) { return !item.right; });
+        var slow = m.log.filter(function (item) { return item.right && item.ms > pace * 1000; })
+          .sort(function (x, y) { return y.ms - x.ms; }).slice(0, 3);
+        var avg = Math.round((m.log.reduce(function (sum, item) { return sum + item.ms; }, 0) / m.log.length) / 100) / 10;
+        var fastEnough = avg <= pace;
+        var tip;
+        if (m.earned) {
+          var records = gumRecords(m.player);
+          var next = GUM_NUMBERS.filter(function (n) { return !(records[gumKey(m.op, n)] || {}).earned; })[0];
+          tip = next ? 'Next up: try ' + (m.op === 'minus' ? '−' : '+') + next + '!' : 'Every ' + (m.op === 'minus' ? 'minus' : 'plus') + ' gum is yours. Try to beat your best times!';
+        } else if (missed.length && fastEnough) {
+          tip = 'You\'re fast enough! Slow down just a little and check each one.';
+        } else if (!missed.length && !fastEnough) {
+          tip = 'No mistakes, great job! Now work on speed: practice the slow ones.';
+        } else {
+          tip = 'Practice the ones above, then try again.';
+        }
+        return '<section class="gum-coach" aria-label="What to work on"><h3>📝 What to work on</h3>' +
+          (missed.length ? '<p>Missed:</p>' + gumFactChips(missed.slice(0, 4), function (item) { return 'you tapped ' + item.picked; }) : '') +
+          (slow.length ? '<p>Slow ones:</p>' + gumFactChips(slow, function (item) { return (Math.round(item.ms / 100) / 10) + 's'; }) : '') +
+          '<p>About ' + avg + ' seconds each. To get ' + GUM_GOAL + ' in ' + GUM_SECONDS + ' you need ' + pace + '.</p>' +
+          '<p class="gum-tip">' + escapeBulletinHtml(tip) + '</p>' +
+        '</section>';
+      }
+
       function renderMathActivity(container) {
         if (!state.math) resetMath();
         var m = state.math;
@@ -10999,6 +11205,7 @@
                 '<p class="arcade-big">' + m.time + (m.time === 1 ? ' second' : ' seconds') + (m.newBest && rec.earned > 1 ? ' ⭐ new best!' : '') + '</p>'
               : '<p class="gum-title">So close!</p><p class="arcade-big">' + escapeBulletinHtml(why) + '</p>') +
             (rec.bestTime ? '<p class="fun-meta">Best ' + label + ' time: ' + rec.bestTime + 's</p>' : '') +
+            renderGumRoundReview(m) +
             '<div class="fun-actions"><button type="button" class="fun-btn" id="funMathStartBtn">' + (m.earned ? 'Go Again' : 'Try Again') + '</button>' +
               '<button type="button" class="fun-btn secondary" id="funMathSetupBtn">Pick a Number</button></div>';
         } else {
@@ -11006,7 +11213,7 @@
           var count = function (op) {
             return GUM_NUMBERS.filter(function (n) { return (records[gumKey(op, n)] || {}).earned; }).length;
           };
-          body = renderSoloPlayerRow('data-math-player') +
+          body = (window.GUM_ONLY ? '<p class="gum-hello">Hi ' + escapeBulletinHtml(m.player) + '! 👋</p>' : renderSoloPlayerRow('data-math-player')) +
             '<div class="arcade-level-row"><span class="fun-meta">Plus or minus</span><div class="arcade-level-chips">' +
               '<button type="button" class="level-chip' + (m.op === 'plus' ? ' active' : '') + '" data-math-op="plus">+ Plus</button>' +
               '<button type="button" class="level-chip' + (m.op === 'minus' ? ' active' : '') + '" data-math-op="minus">− Minus</button>' +
@@ -11019,7 +11226,8 @@
             }).join('') + '</div>' +
             '<p class="arcade-how">Like <strong>' + (m.op === 'minus' ? GUM_TOP + ' − ' + m.n : m.n + ' + ' + GUM_TOP) + '</strong>. Get <strong>' + GUM_GOAL + ' right in ' + GUM_SECONDS + ' seconds</strong> with no mistakes to earn the bubble gum!</p>' +
             '<div class="fun-actions"><button type="button" class="fun-btn" id="funMathStartBtn">Start ' + label + '</button></div>' +
-            '<p class="fun-meta">🍬 ' + escapeBulletinHtml(m.player) + '\'s gum: plus ' + count('plus') + '/10 · minus ' + count('minus') + '/10</p>';
+            '<p class="fun-meta">🍬 ' + escapeBulletinHtml(m.player) + '\'s gum: plus ' + count('plus') + '/10 · minus ' + count('minus') + '/10</p>' +
+            renderGumCoach(m);
         }
         container.innerHTML = '<div class="fun-shell">' + funActivityHead('🍬 Bubble Gum Math') +
           '<article class="fun-card hub-card arcade-card">' + body + '</article></div>';
@@ -11066,6 +11274,10 @@
           return;
         }
         loadFunState();
+        if (window.GUM_ONLY && state.funView !== 'math') {
+          state.funView = 'math';
+          resetMath();
+        }
         if (ARCADE_GAMES[state.funView]) {
           if (!state.arcade || state.arcade.game !== state.funView) resetArcade(state.funView);
           var live = state.arcade.controller;
@@ -11316,6 +11528,7 @@
 
         var funOpen = event.target.closest('[data-fun-open]');
         if (funOpen) {
+          if (window.GUM_ONLY) return;
           if (funOpen.dataset.funOpen === 'home') {
             state.funView = 'home';
             renderFun().catch(function (error) { console.error(error); });
