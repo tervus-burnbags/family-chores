@@ -5520,7 +5520,7 @@
           { minPts: 12, pay: 3 },
           { minPts: 22, pay: 7 }
         ],
-        weeklyBonus: { extraPts: 10, bonus: 2 }
+        weeklyBonus: { extraPts: 10, bonus: 3 }
       },
       louisa: {
         name: 'Louisa',
@@ -5529,7 +5529,7 @@
           { minPts: 8, pay: 2 },
           { minPts: 12, pay: 4 }
         ],
-        weeklyBonus: { extraPts: 10, bonus: 2 }
+        weeklyBonus: { extraPts: 10, bonus: 3 }
       }
     };
 
@@ -9317,6 +9317,7 @@
         }
         if (ARCADE_GAMES[activityId]) resetArcade(activityId);
         if (activityId === 'math') resetMath();
+        if (activityId === 'hangman') resetHangman();
         if (activityId === 'trivia' && state.triviaFor !== triviaPlayerName()) startTrivia();
         state.funView = activityId || 'home';
         renderFun().catch(function (error) { console.error(error); });
@@ -9332,6 +9333,16 @@
       var HANGMAN_MAX_WRONG = 6;
 
       var HANGMAN_MAX_LENGTH = 40;
+
+      // Opening Hangman asks one or two players first, unless a game is still going.
+      function resetHangman() {
+        state.hangmanSetup = false;
+        state.hangmanError = '';
+        if (isHangmanWon() || isHangmanLost()) {
+          state.hangmanState = null;
+          writeFunState('hangmanState', null);
+        }
+      }
 
       function startHangman() {
         if (!Array.isArray(HANGMAN_WORDS) || !HANGMAN_WORDS.length) return;
@@ -11013,8 +11024,8 @@
         if (!hs) {
           container.innerHTML = '<div class="fun-shell">' + head +
             '<article class="fun-card centered">' +
-              '<p>Guess the word one letter at a time.<br>6 wrong guesses and it\'s game over.</p>' +
-              '<div class="fun-actions"><button type="button" class="fun-btn" id="funHangmanStartBtn">Computer Picks</button>' +
+              '<p>One player: the computer picks the word.<br>Two players: one types a word, the other guesses.<br>6 wrong guesses and it\'s game over.</p>' +
+              '<div class="fun-actions"><button type="button" class="fun-btn" id="funHangmanStartBtn">One Player</button>' +
                 '<button type="button" class="fun-btn" id="funHangmanTwoBtn">Two Players</button></div>' +
             '</article>' +
           '</div>';
@@ -12231,9 +12242,9 @@
         var tiers = (safeKid.payTiers || []).slice().sort(function (a, b) { return a.minPts - b.minPts; });
         var tierPay = Number((calculatePay || function () { return 0; })(tiers, weeklyPoints) || 0);
         var topMinPts = tiers.length ? Number(tiers[tiers.length - 1].minPts || 0) : 0;
-        var weeklyBonus = safeKid.weeklyBonus || { extraPts: 10, bonus: 2 };
+        var weeklyBonus = safeKid.weeklyBonus || { extraPts: 10, bonus: 3 };
         var extraPts = Math.max(1, Number(weeklyBonus.extraPts || 10));
-        var bonusAmount = Number(weeklyBonus.bonus || 2);
+        var bonusAmount = Number(weeklyBonus.bonus || 3);
         var extraPoints = Math.max(0, Number(weeklyPoints || 0) - topMinPts);
         var bonus = Math.floor(extraPoints / extraPts) * bonusAmount;
         return {
@@ -14639,7 +14650,7 @@
       }
 
       function getWeeklyProgressInfo(phase, kidId, entries, week) {
-        var kid = (phase.currentConfig.kids && phase.currentConfig.kids[kidId]) || { name: kidId, payTiers: [], weeklyBonus: { extraPts: 10, bonus: 2 } };
+        var kid = (phase.currentConfig.kids && phase.currentConfig.kids[kidId]) || { name: kidId, payTiers: [], weeklyBonus: { extraPts: 10, bonus: 3 } };
         var points = entries.filter(function (entry) {
           return entry.kid === kidId && entry.week === week;
         }).reduce(function (sum, entry) {
@@ -14651,7 +14662,7 @@
         var topTier = tiers.length ? tiers[tiers.length - 1] : null;
         var payInfo = typeof window.getWeeklyPayBreakdown === 'function'
           ? window.getWeeklyPayBreakdown(kid, points, phase.calculateWeeklyPay)
-          : { totalPay: currentTierPay, bonus: 0, bonusAmount: 2, extraPts: 10, topMinPts: 0, extraPoints: 0 };
+          : { totalPay: currentTierPay, bonus: 0, bonusAmount: 3, extraPts: 10, topMinPts: 0, extraPoints: 0 };
         var goalPts = topTier ? Number(topTier.minPts || 0) : 0;
         var goalPay = topTier ? Number(topTier.pay || 0) : 0;
         var progressPct = goalPts > 0
@@ -14817,7 +14828,7 @@
       function renderPayTierEditor(kidId, kid) {
         var phase = runtime();
         var tiers = kid.payTiers || [];
-        var bonus = kid.weeklyBonus || { extraPts: 10, bonus: 2 };
+        var bonus = kid.weeklyBonus || { extraPts: 10, bonus: 3 };
         return '<article class="stat-card"><h3>' + (kid.name || kidId) + ' Pay Tiers</h3>' +
           '<div class="settings-list">' +
           tiers.map(function (tier, i) {

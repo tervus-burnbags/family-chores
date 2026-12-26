@@ -198,6 +198,62 @@ test('hangman: an empty word is refused', async ({ page }) => {
   await expect(page.locator('.hangman-error')).toBeVisible();
 });
 
+test('hangman: opening it asks one or two players unless a game is going', async ({ page }) => {
+  const oneBtn = page.locator('#funHangmanStartBtn');
+  const twoBtn = page.locator('#funHangmanTwoBtn');
+  const reopen = async () => {
+    await page.click('[data-fun-open="home"]');
+    await page.click('[data-fun-open="hangman"]');
+  };
+  const savedWord = () => page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.endsWith('hangmanState'));
+    return HANGMAN_WORDS[JSON.parse(localStorage.getItem(key)).wordIndex].word;
+  });
+
+  await page.click('[data-fun-open="hangman"]');
+  await expect(oneBtn).toHaveText('One Player');
+  await expect(twoBtn).toHaveText('Two Players');
+
+  // Backing out of the word entry and coming back asks again.
+  await twoBtn.click();
+  await expect(page.locator('#funHangmanWordInput')).toBeVisible();
+  await reopen();
+  await expect(oneBtn).toHaveText('One Player');
+
+  // A game in progress resumes, even after a reload.
+  await oneBtn.click();
+  const word = await savedWord();
+  await page.click(`[data-hangman-letter="${word[0]}"]`);
+  await reopen();
+  await expect(page.locator(`[data-hangman-letter="${word[0]}"]`)).toBeDisabled();
+  await page.reload();
+  await page.click('[data-fun-open="hangman"]');
+  await expect(page.locator(`[data-hangman-letter="${word[0]}"]`)).toBeDisabled();
+  await expect(oneBtn).toHaveCount(0);
+
+  // Win it: both after-round buttons work.
+  for (const letter of new Set(word.slice(1).replace(/[^A-Z]/g, '').replaceAll(word[0], ''))) {
+    await page.click(`[data-hangman-letter="${letter}"]`);
+  }
+  await expect(page.locator('.hangman-result.won')).toBeVisible();
+  await twoBtn.click();
+  await expect(page.locator('#funHangmanWordInput')).toBeVisible();
+  await page.click('#funHangmanCancelBtn');
+  await expect(oneBtn).toHaveText('Play Again');
+  await oneBtn.click();
+  await expect(page.locator('.hangman-letter:disabled')).toHaveCount(0);
+
+  // Lose one, then come back after a reload: the finished round is gone.
+  const next = await savedWord();
+  const misses = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter((l) => !next.includes(l)).slice(0, 6);
+  for (const letter of misses) await page.click(`[data-hangman-letter="${letter}"]`);
+  await expect(page.locator('.hangman-result.lost')).toBeVisible();
+  await page.reload();
+  await page.click('[data-fun-open="hangman"]');
+  await expect(oneBtn).toHaveText('One Player');
+  await expect(twoBtn).toBeVisible();
+});
+
 test('mad libs follow who is playing', async ({ page }) => {
   await page.click('[data-fun-open="madlibs"]');
   const little = await page.evaluate(() => KID_MADLIBS_LITTLE.map((t) => t.title));
