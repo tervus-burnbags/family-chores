@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hub-v75';
+const CACHE_NAME = 'hub-v76';
 const ASSETS = [
   './',
   './index.html',

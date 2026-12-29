@@ -31,3 +31,10 @@ test('the id depends only on the link, not its tracking tags', () => {
   assert.notEqual(lib.itemId('https://example.com/a'), lib.itemId('https://example.com/b'));
   assert.match(lib.itemId('https://example.com/a'), /^dig_[0-9a-f]{12}$/);
 });
+
+test('every topic has a title in the app', () => {
+  const { TOPICS } = require('./_lib');
+  const html = require('fs').readFileSync(require('path').join(__dirname, '../../index.html'), 'utf8');
+  const titles = html.match(/DIGEST_TOPIC_TITLES = \{([\s\S]*?)\}/)[1];
+  for (const key of TOPICS) assert.match(titles, new RegExp('\\b' + key + ':'), key);
+});
