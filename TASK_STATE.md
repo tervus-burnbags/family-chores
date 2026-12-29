@@ -1,5 +1,14 @@
 # Task State - Family Hub
 
+## 2026-12-29: Daily Digest live; fitness corner removed
+
+- **What Travis asked:** a once-a-day news digest he can read without doom-scrolling (world, US politics, AI, NC, Charlotte, Charlotte announcements, the kids' Catholic schools, Charlotte FC, Gators, Bearcats, Bengals, plus things from his projects). Each story: a link, a summary of 5 sentences or fewer, Interested / Not interested. Remove the unused fitness feature. The Governor keeps improving the digest.
+- **Built by three AIs** (Neon: screen + fitness removal; Governor: scripts + daily job; Claude: contract, reviews, deploy). Commit `62a5e2c`, live on Vercel and Pages as `hub-v75`.
+- **Where things are:** contract `DIGEST_SCHEMA.md`; private profile `DIGEST_PROFILE.md` (the Governor's lever; gitignored); job `.ai_runtime/scheduled/digest-prompt.md` via `run-job.ps1 -Job digest`, Windows task `FamilyHub Digest` daily at 7:00 AM; logs `.ai_runtime/scheduled/logs/digest-<date>.md`; votes at `families/{id}/digest/feedback`, read with `node scripts/digest/list-digest.js`.
+- **The repo is public:** never commit the profile, prompt, `digest-inbox/`, `TEAM-*.md` or anything naming the school.
+- **Fitness:** files, header link and settings row removed. The Firebase `fitness` data is still there; deleting it needs Travis.
+- **Open:** `tests/app.spec.js` "Got it" toast fails when the test family already logged Alex's bed today (test data, not code).
+
 ## Claude rollout progress (2026-10-26)
 
 - **User changed the access model:** no email login. Steady reuses the Hub family
