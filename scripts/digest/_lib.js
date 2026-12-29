@@ -10,7 +10,7 @@
 const crypto = require('crypto');
 const events = require('../events/_lib');
 
-const TOPICS = ['world', 'us', 'talk', 'ai', 'nc', 'charlotte', 'events', 'schools', 'charlottefc', 'gators', 'bearcats', 'bengals', 'interests', 'projects'];
+const TOPICS = ['world', 'us', 'talk', 'celebs', 'ai', 'nc', 'charlotte', 'events', 'schools', 'charlottefc', 'gators', 'bearcats', 'bengals', 'interests', 'projects'];
 // Topics that move slowly: a story up to SLOW_MAX_AGE days old is fine if he hasn't had it.
 const SLOW_TOPICS = ['events', 'schools', 'nc', 'charlotte', 'interests', 'projects'];
 const VOTES = ['yes', 'no'];

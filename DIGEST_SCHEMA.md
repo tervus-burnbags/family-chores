@@ -55,6 +55,7 @@ Import limits: at most 14 stories; plain text only (no `<` or `>`); each link on
 | `world` | World |
 | `us` | US & politics |
 | `talk` | What people are talking about |
+| `celebs` | Celebrity news |
 | `ai` | AI & tech |
 | `nc` | North Carolina |
 | `charlotte` | Charlotte |
@@ -64,8 +65,8 @@ Import limits: at most 14 stories; plain text only (no `<` or `>`); each link on
 | `gators` | Gators |
 | `bearcats` | Bearcats |
 | `bengals` | Bengals |
-| `interests` | Your interests |
-| `projects` | From your projects |
+| `interests` | Worth knowing |
+| `projects` | Heads up |
 
 A new key needs a line in `TOPICS` in `scripts/digest/_lib.js` and a title in `DIGEST_TOPIC_TITLES` in `index.html` (unknown keys show their key as the title).
 
