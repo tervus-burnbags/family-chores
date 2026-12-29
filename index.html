@@ -288,6 +288,12 @@
       background: rgba(255, 255, 255, 0.22);
     }
 
+    .header .icon-btn.active {
+      background: #ffffff;
+      color: #1e293b;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    }
+
     .header-meta {
       display: inline-flex;
       align-items: center;
@@ -5373,6 +5379,297 @@
       line-height: 1.4;
     }
 
+    /* Daily Digest View */
+    .digest-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 4px 0 24px;
+    }
+
+    .digest-hero {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .digest-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .digest-eyebrow {
+      font-size: var(--font-xs);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--alex);
+      margin: 0 0 4px;
+    }
+
+    .digest-date-title {
+      margin: 0;
+      font-size: var(--font-lg);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .digest-subtitle {
+      margin: 4px 0 0;
+      font-size: var(--font-sm);
+      color: var(--muted);
+    }
+
+    .digest-day-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--line);
+    }
+
+    .digest-day-btn {
+      min-width: var(--tap);
+      min-height: var(--tap);
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: var(--font-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .digest-day-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .digest-day-select {
+      flex: 1;
+      min-height: var(--tap);
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      font-size: var(--font-sm);
+      font-weight: 600;
+    }
+
+    .digest-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .digest-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    .digest-section-title {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #475569;
+    }
+
+    .digest-section-count {
+      font-size: var(--font-xs);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .digest-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .digest-card.voted-yes {
+      border-color: #86efac;
+      background: #f9fffb;
+    }
+
+    .digest-card.voted-no {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .digest-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .digest-update-badge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .digest-headline {
+      color: #0f172a;
+      font-size: 1.04rem;
+      font-weight: 750;
+      line-height: 1.35;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      word-break: break-word;
+    }
+
+    .digest-headline:hover,
+    .digest-headline:focus-visible {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+
+    .digest-ext-icon {
+      flex: 0 0 auto;
+      opacity: 0.55;
+      transform: translateY(1px);
+    }
+
+    .digest-meta {
+      font-size: var(--font-xs);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .digest-summary {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.58;
+      color: #2c3748;
+      word-break: break-word;
+    }
+
+    .digest-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .digest-vote-btn {
+      min-height: var(--tap);
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: #334155;
+      font: inherit;
+      font-size: var(--font-sm);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+
+    .digest-vote-btn:active {
+      transform: scale(0.98);
+    }
+
+    .digest-vote-btn.vote-yes.active {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    .digest-vote-btn.vote-no.active {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #991b1b;
+    }
+
+    .digest-footer {
+      background: var(--panel);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .digest-quiet {
+      margin: 0;
+      font-size: var(--font-xs);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .digest-done {
+      margin: 0;
+      font-size: var(--font-sm);
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .digest-empty {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .digest-empty strong {
+      display: block;
+      font-size: var(--font-md);
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 380px) {
+      .digest-card {
+        padding: 14px;
+      }
+      .digest-vote-btn {
+        font-size: 0.8rem;
+        padding: 10px 8px;
+      }
+    }
+
     @media (max-width: 380px) {
       .tab-label {
         font-size: 0.68rem;
@@ -5399,7 +5696,7 @@
           </div>
         </div>
         <div class="header-actions">
-          <a class="icon-btn" id="fitnessCornerLink" href="./fitness/" aria-label="Open my fitness corner" title="My fitness corner" style="display:inline-flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></a>
+          <a class="icon-btn" id="digestHeaderButton" href="#digest" aria-label="Open Daily Digest" title="Daily Digest"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg></a>
           <button type="button" class="icon-btn" id="headerSettingsButton" aria-label="Open settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
         </div>
       </div>
@@ -5450,6 +5747,13 @@
     <!-- Recipes View -->
     <div class="view" id="viewRecipes">
       <div id="recipesContent" class="view-content">
+        <p style="color:var(--muted);text-align:center;padding:40px 16px">Loading...</p>
+      </div>
+    </div>
+
+    <!-- Daily Digest View -->
+    <div class="view" id="viewDigest">
+      <div id="digestContent" class="view-content">
         <p style="color:var(--muted);text-align:center;padding:40px 16px">Loading...</p>
       </div>
     </div>
@@ -5632,6 +5936,7 @@
       headerTitle: document.getElementById('headerTitle'),
       familyModal: document.getElementById('familyModal'),
       familyModalStatus: document.getElementById('familyModalStatus'),
+      digestHeaderButton: document.getElementById('digestHeaderButton'),
       headerSettingsButton: document.getElementById('headerSettingsButton'),
       headerSettingsPanel: document.getElementById('headerSettingsPanel'),
       createFamilyButton: document.getElementById('createFamilyButton'),
@@ -5644,6 +5949,7 @@
       scoreboardPanel: document.getElementById('scoreboardPanel'),
       bulletinContent: document.getElementById('bulletinContent'),
       listsContent: document.getElementById('listsContent'),
+      digestContent: document.getElementById('digestContent'),
       tabBar: document.getElementById('tabBar')
     };
 
@@ -5877,11 +6183,6 @@
     }
 
     function buildFamilySettingsMarkup() {
-      const fitnessCornerMarkup = '<div class="family-panel-row" style="margin-top:16px">' +
-        '<div class="family-panel-copy"><strong>My fitness corner</strong>' +
-          '<p class="family-panel-note">Food, movement, and your personal progress.</p></div>' +
-        '<div class="family-panel-actions"><a class="settings-btn" href="./fitness/" style="display:inline-flex;align-items:center;min-height:48px;text-decoration:none">Open Steady &rarr;</a></div>' +
-      '</div>';
       const runtime = window.phaseRuntime;
       const familyName = runtime && runtime.currentConfig ? String(runtime.currentConfig.familyName || '') : '';
       const calendarUrl = runtime && runtime.currentConfig ? String(runtime.currentConfig.calendarUrl || '') : '';
@@ -5893,7 +6194,7 @@
           '<div class="family-panel-actions">' +
             '<button type="button" class="settings-btn" data-family-action="manage">Choose family</button>' +
           '</div>' +
-        '</div>' + fitnessCornerMarkup;
+        '</div>';
       }
       return '<div class="family-panel-row">' +
           '<div class="family-panel-copy">' +
@@ -5926,7 +6227,7 @@
           '<div class="family-panel-actions">' +
             '<button type="submit" class="settings-btn">Save calendar settings</button>' +
           '</div>' +
-        '</form>' + fitnessCornerMarkup;
+        '</form>';
     }
 
     function renderHeaderSettingsPanel() {
@@ -5957,7 +6258,7 @@
         panel.innerHTML = '<div class="settings-empty"><strong>Select a list</strong><p class="family-panel-note">Tap a list to see its settings here.</p></div>';
         return;
       }
-      var viewLabels = { bulletin: 'Home', chores: 'Chores', fun: 'Fun', lists: 'Lists', bank: 'Bank' };
+      var viewLabels = { bulletin: 'Home', chores: 'Chores', fun: 'Fun', lists: 'Lists', recipes: 'Recipes', bank: 'Bank', digest: 'Daily Digest' };
       var label = viewLabels[appShellState.currentView] || appShellState.currentView;
       panel.innerHTML = '<div class="settings-empty"><strong>No settings for ' + label + '.</strong><p class="family-panel-note">This tab does not have any configurable options yet.</p></div>';
     }
@@ -5986,7 +6287,8 @@
         fun: document.getElementById('viewFun'),
         lists: document.getElementById('viewLists'),
         recipes: document.getElementById('viewRecipes'),
-        bank: document.getElementById('viewBank')
+        bank: document.getElementById('viewBank'),
+        digest: document.getElementById('viewDigest')
       };
       var tabs = elements.tabBar.querySelectorAll('.tab');
 
@@ -6010,7 +6312,7 @@
           elements.messageInput.placeholder = placeholders[name] || 'Say something...';
         }
         if (elements.composer) {
-          elements.composer.style.display = (name === 'fun' || name === 'recipes') ? 'none' : '';
+          elements.composer.style.display = (name === 'fun' || name === 'recipes' || name === 'digest') ? 'none' : '';
         }
         renderHeaderSettingsPanel();
         Object.keys(views).forEach(function (key) {
@@ -6019,6 +6321,10 @@
         tabs.forEach(function (tab) {
           tab.classList.toggle('active', tab.dataset.tab === name);
         });
+        if (elements.digestHeaderButton) {
+          elements.digestHeaderButton.classList.toggle('active', name === 'digest');
+          elements.digestHeaderButton.setAttribute('aria-current', name === 'digest' ? 'page' : 'false');
+        }
         if (name === 'bulletin' && typeof window.renderBulletin === 'function') {
           window.renderBulletin().catch(function (e) { console.error(e); });
         }
@@ -6043,6 +6349,11 @@
         }
         if (name === 'recipes' && typeof window.renderRecipes === 'function') {
           window.renderRecipes();
+        }
+        if (name === 'digest' && typeof window.openDigest === 'function') {
+          window.openDigest();
+        } else if (name === 'digest' && typeof window.renderDigest === 'function') {
+          window.renderDigest();
         }
         if (typeof window.updateRecipesWakeLock === 'function') {
           window.updateRecipesWakeLock(name === 'recipes');
@@ -6086,6 +6397,15 @@
         appShellState.settingsPanelOpen = !appShellState.settingsPanelOpen;
         renderHeaderSettingsPanel();
       });
+
+      if (elements.digestHeaderButton) {
+        elements.digestHeaderButton.addEventListener('click', function (e) {
+          if (appShellState.currentView === 'digest') {
+            e.preventDefault();
+            location.hash = '#bulletin';
+          }
+        });
+      }
 
       // Bank kid picker
       document.getElementById('bankKidPicker').addEventListener('click', function (e) {
@@ -15154,6 +15474,444 @@
           renderHeaderSettingsPanel();
         }
       }, 400);
+    })();
+  </script>
+  <script>
+    // Daily Digest view (#digest): calm once-a-day briefing grouped by topic,
+    // with Interested / Not interested reactions saved to families/{id}/digest/feedback/{itemId}.
+    (function () {
+      var DIGEST_TOPIC_TITLES = {
+        world: 'World',
+        us: 'US & politics',
+        ai: 'AI & tech',
+        nc: 'North Carolina',
+        charlotte: 'Charlotte',
+        events: 'Coming up in Charlotte',
+        schools: 'Catholic schools',
+        charlottefc: 'Charlotte FC',
+        gators: 'Gators',
+        bearcats: 'Bearcats',
+        bengals: 'Bengals',
+        projects: 'From your projects'
+      };
+
+      var digestState = {
+        familyId: null,
+        daysLoaded: false,
+        feedbackLoaded: false,
+        daysByDate: {},
+        feedbackById: {},
+        pinnedDate: null,
+        teardown: null
+      };
+
+      function sortedDates() {
+        return Object.keys(digestState.daysByDate).sort().reverse();
+      }
+
+      function currentDigestDate(dates) {
+        if (digestState.pinnedDate && digestState.daysByDate[digestState.pinnedDate]) {
+          return digestState.pinnedDate;
+        }
+        return dates.length ? dates[0] : null;
+      }
+
+      function runtime() {
+        return window.phaseRuntime;
+      }
+
+      function escapeDigestHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeDigestUrl(value) {
+        var url = String(value || '').trim();
+        return /^https:\/\//i.test(url) ? url : '';
+      }
+
+      function topicTitle(key) {
+        if (Object.prototype.hasOwnProperty.call(DIGEST_TOPIC_TITLES, key)) {
+          return DIGEST_TOPIC_TITLES[key];
+        }
+        return String(key || 'Other');
+      }
+
+      function parseISODate(value) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
+        if (!m) return null;
+        var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+
+      function localTodayISO() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function formatLongDate(iso) {
+        var d = parseISODate(iso);
+        if (!d) return String(iso || '');
+        return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+      }
+
+      function formatShortDate(iso) {
+        var d = parseISODate(iso);
+        if (!d) return String(iso || '');
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      }
+
+      function formatUpdatedTime(ms) {
+        var n = Number(ms);
+        if (!n || Number.isNaN(n)) return '';
+        return new Date(n).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      }
+
+      function normalizeDay(dateKey, raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        var itemsRaw = raw.items;
+        var list = [];
+        if (Array.isArray(itemsRaw)) {
+          itemsRaw.forEach(function (it, idx) {
+            if (!it || typeof it !== 'object') return;
+            list.push({
+              id: String(it.id || ('item_' + idx)),
+              order: typeof it.order === 'number' ? it.order : idx,
+              topic: String(it.topic || 'other').trim(),
+              headline: String(it.headline || '').trim(),
+              summary: String(it.summary || '').trim(),
+              url: safeDigestUrl(it.url),
+              source: String(it.source || '').trim(),
+              publishedAt: String(it.publishedAt || '').trim(),
+              update: Boolean(it.update)
+            });
+          });
+        } else if (itemsRaw && typeof itemsRaw === 'object') {
+          Object.keys(itemsRaw).forEach(function (id, idx) {
+            var it = itemsRaw[id];
+            if (!it || typeof it !== 'object') return;
+            list.push({
+              id: String(it.id || id),
+              order: typeof it.order === 'number' ? it.order : idx,
+              topic: String(it.topic || 'other').trim(),
+              headline: String(it.headline || '').trim(),
+              summary: String(it.summary || '').trim(),
+              url: safeDigestUrl(it.url),
+              source: String(it.source || '').trim(),
+              publishedAt: String(it.publishedAt || '').trim(),
+              update: Boolean(it.update)
+            });
+          });
+        }
+        list = list.filter(function (it) { return it.headline && it.summary; });
+        list.sort(function (a, b) { return a.order - b.order; });
+        var quiet = Array.isArray(raw.quiet) ? raw.quiet.filter(Boolean).map(String) : [];
+        return {
+          date: String(raw.date || dateKey),
+          generatedAt: Number(raw.generatedAt || 0),
+          items: list,
+          quiet: quiet
+        };
+      }
+
+      function normalizeDays(val) {
+        var data = val && typeof val === 'object' ? val : {};
+        var result = {};
+        Object.keys(data).forEach(function (dateKey) {
+          if (!parseISODate(dateKey)) return;
+          var day = normalizeDay(dateKey, data[dateKey]);
+          if (day && day.items.length) result[dateKey] = day;
+        });
+        return result;
+      }
+
+      function normalizeFeedback(val) {
+        var data = val && typeof val === 'object' ? val : {};
+        var result = {};
+        Object.keys(data).forEach(function (id) {
+          var v = data[id];
+          if (!v || typeof v !== 'object') return;
+          var vote = v.vote === 'yes' || v.vote === 'no' ? v.vote : (v.interest === 'yes' || v.interest === 'no' ? v.interest : null);
+          if (!vote) return;
+          result[id] = {
+            vote: vote,
+            at: Number(v.at || 0),
+            topic: String(v.topic || ''),
+            headline: String(v.headline || ''),
+            url: String(v.url || ''),
+            date: String(v.date || '')
+          };
+        });
+        return result;
+      }
+
+      function subscribeDigest() {
+        var phase = runtime();
+        if (!phase || !phase.database || !phase.familyId) return;
+        if (digestState.familyId === phase.familyId) return;
+        if (typeof digestState.teardown === 'function') {
+          digestState.teardown();
+        }
+        digestState.familyId = phase.familyId;
+        digestState.daysLoaded = false;
+        digestState.feedbackLoaded = false;
+
+        // Newest 10 days only: every device in the house subscribes at startup.
+        var daysRef = phase.dbRef('digest/days').orderByKey().limitToLast(10);
+        var feedbackRef = phase.dbRef('digest/feedback');
+
+        var onDays = function (snap) {
+          digestState.daysLoaded = true;
+          digestState.daysByDate = normalizeDays(snap.exists() ? snap.val() : {});
+          if (location.hash === '#digest') renderDigest();
+        };
+        var onFeedback = function (snap) {
+          digestState.feedbackLoaded = true;
+          digestState.feedbackById = normalizeFeedback(snap.exists() ? snap.val() : {});
+          if (location.hash === '#digest') renderDigest();
+        };
+
+        daysRef.on('value', onDays);
+        feedbackRef.on('value', onFeedback);
+        digestState.teardown = function () {
+          daysRef.off('value', onDays);
+          feedbackRef.off('value', onFeedback);
+        };
+      }
+
+      function groupItemsByTopic(items) {
+        var groups = [];
+        var byKey = {};
+        items.forEach(function (item) {
+          if (!byKey[item.topic]) {
+            byKey[item.topic] = { key: item.topic, title: topicTitle(item.topic), items: [] };
+            groups.push(byKey[item.topic]);
+          }
+          byKey[item.topic].items.push(item);
+        });
+        return groups;
+      }
+
+      function renderItemCard(item) {
+        var fb = digestState.feedbackById[item.id];
+        var vote = fb ? fb.vote : null;
+        var cardClass = 'digest-card' + (vote === 'yes' ? ' voted-yes' : (vote === 'no' ? ' voted-no' : ''));
+        var extSvg = '<svg class="digest-ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+        var headlineHtml = item.url
+          ? '<a class="digest-headline" href="' + escapeDigestHtml(item.url) + '" target="_blank" rel="noopener noreferrer">' + escapeDigestHtml(item.headline) + extSvg + '</a>'
+          : '<span class="digest-headline">' + escapeDigestHtml(item.headline) + '</span>';
+        var metaParts = [];
+        if (item.source) metaParts.push(escapeDigestHtml(item.source));
+        if (item.publishedAt) {
+          metaParts.push(escapeDigestHtml(formatShortDate(item.publishedAt)));
+        }
+        return '<article class="' + cardClass + '" data-digest-id="' + escapeDigestHtml(item.id) + '">' +
+          '<div class="digest-card-top">' +
+            (item.update ? '<span class="digest-update-badge">Update</span>' : '') +
+            headlineHtml +
+            (metaParts.length ? '<div class="digest-meta">' + metaParts.join(' &middot; ') + '</div>' : '') +
+          '</div>' +
+          '<p class="digest-summary">' + escapeDigestHtml(item.summary) + '</p>' +
+          '<div class="digest-actions">' +
+            '<button type="button" class="digest-vote-btn vote-yes' + (vote === 'yes' ? ' active' : '') + '"' +
+              ' data-digest-id="' + escapeDigestHtml(item.id) + '" data-digest-vote="yes"' +
+              ' aria-pressed="' + (vote === 'yes' ? 'true' : 'false') + '">Interested</button>' +
+            '<button type="button" class="digest-vote-btn vote-no' + (vote === 'no' ? ' active' : '') + '"' +
+              ' data-digest-id="' + escapeDigestHtml(item.id) + '" data-digest-vote="no"' +
+              ' aria-pressed="' + (vote === 'no' ? 'true' : 'false') + '">Not interested</button>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderDigest() {
+        var container = document.getElementById('digestContent');
+        if (!container) return;
+        subscribeDigest();
+
+        var phase = runtime();
+        if (!phase || !phase.familyId) {
+          container.innerHTML = '<div class="digest-shell"><div class="digest-empty"><strong>Join your family first</strong>Open Settings to connect your family code and load your Daily Digest.</div></div>';
+          return;
+        }
+        if (!digestState.daysLoaded) {
+          container.innerHTML = '<div class="digest-shell"><div class="digest-empty"><strong>Loading Daily Digest&hellip;</strong>Fetching today&rsquo;s briefing.</div></div>';
+          return;
+        }
+
+        var dates = sortedDates();
+        if (!dates.length) {
+          container.innerHTML = '<div class="digest-shell"><div class="digest-empty"><strong>No digest yet</strong>Your daily briefing arrives each morning at 7:00 AM.</div></div>';
+          return;
+        }
+
+        if (digestState.pinnedDate && !digestState.daysByDate[digestState.pinnedDate]) {
+          digestState.pinnedDate = null;
+        }
+        var activeDate = currentDigestDate(dates);
+        var day = digestState.daysByDate[activeDate];
+        var dayIdx = dates.indexOf(day.date);
+        var todayISO = localTodayISO();
+        var isToday = day.date === todayISO;
+        var updated = formatUpdatedTime(day.generatedAt);
+        var subParts = [day.items.length + (day.items.length === 1 ? ' story' : ' stories')];
+        if (updated) subParts.push('Updated ' + updated);
+        if (day.date === dates[0] && !isToday) subParts.push('Latest edition');
+
+        var navHtml = '';
+        if (dates.length > 1) {
+          var olderDate = dayIdx < dates.length - 1 ? dates[dayIdx + 1] : '';
+          var newerDate = dayIdx > 0 ? dates[dayIdx - 1] : '';
+          navHtml = '<div class="digest-day-nav">' +
+            '<button type="button" class="digest-day-btn" data-digest-day="' + escapeDigestHtml(olderDate) + '"' + (olderDate ? '' : ' disabled') + ' aria-label="Previous day">&larr; Older</button>' +
+            '<select class="digest-day-select" id="digestDaySelect" aria-label="Choose digest date">' +
+              dates.map(function (d) {
+                return '<option value="' + escapeDigestHtml(d) + '"' + (d === day.date ? ' selected' : '') + '>' + escapeDigestHtml(formatLongDate(d)) + '</option>';
+              }).join('') +
+            '</select>' +
+            '<button type="button" class="digest-day-btn" data-digest-day="' + escapeDigestHtml(newerDate) + '"' + (newerDate ? '' : ' disabled') + ' aria-label="Next day">Newer &rarr;</button>' +
+          '</div>';
+        }
+
+        var groups = groupItemsByTopic(day.items);
+        var sectionsHtml = groups.map(function (group) {
+          return '<section class="digest-section" data-digest-topic="' + escapeDigestHtml(group.key) + '">' +
+            '<div class="digest-section-head">' +
+              '<h3 class="digest-section-title">' + escapeDigestHtml(group.title) + '</h3>' +
+              (group.items.length > 1 ? '<span class="digest-section-count">' + group.items.length + '</span>' : '') +
+            '</div>' +
+            group.items.map(function (item) { return renderItemCard(item); }).join('') +
+          '</section>';
+        }).join('');
+
+        var quietNames = day.quiet.map(topicTitle);
+        var quietHtml = quietNames.length
+          ? '<p class="digest-quiet">' + (isToday ? 'Nothing new today: ' : 'Nothing new that day: ') + escapeDigestHtml(quietNames.join(', ')) + '</p>'
+          : '';
+        var doneHtml = isToday
+          ? '<p class="digest-done"><strong>You&rsquo;re caught up.</strong> That&rsquo;s today&rsquo;s digest.</p>'
+          : '<p class="digest-done"><strong>You&rsquo;re caught up.</strong> End of the ' + escapeDigestHtml(formatShortDate(day.date)) + ' digest.</p>';
+
+        container.innerHTML = '<div class="digest-shell">' +
+          '<header class="digest-hero">' +
+            '<div class="digest-hero-top">' +
+              '<div>' +
+                '<p class="digest-eyebrow">Daily Digest</p>' +
+                '<h2 class="digest-date-title">' + escapeDigestHtml(formatLongDate(day.date)) + '</h2>' +
+                '<p class="digest-subtitle">' + escapeDigestHtml(subParts.join(' · ')) + '</p>' +
+              '</div>' +
+            '</div>' +
+            navHtml +
+          '</header>' +
+          sectionsHtml +
+          '<footer class="digest-footer">' +
+            quietHtml +
+            doneHtml +
+          '</footer>' +
+        '</div>';
+      }
+
+      async function toggleDigestVote(itemId, vote) {
+        var phase = runtime();
+        if (!phase || !phase.database || !phase.familyId) return;
+        var activeDate = currentDigestDate(sortedDates());
+        var day = activeDate ? digestState.daysByDate[activeDate] : null;
+        if (!day) return;
+        var item = day.items.find(function (it) { return it.id === itemId; });
+        if (!item) return;
+
+        var prev = digestState.feedbackById[itemId] || null;
+        var nextVote = prev && prev.vote === vote ? null : vote;
+        var nextRecord = nextVote ? {
+          vote: nextVote,
+          at: Date.now(),
+          topic: item.topic,
+          headline: item.headline,
+          url: item.url,
+          date: day.date
+        } : null;
+
+        if (nextRecord) {
+          digestState.feedbackById[itemId] = nextRecord;
+        } else {
+          delete digestState.feedbackById[itemId];
+        }
+        renderDigest();
+
+        try {
+          var ref = phase.dbRef('digest/feedback').child(itemId);
+          if (nextRecord) {
+            await ref.set(nextRecord);
+          } else {
+            await ref.remove();
+          }
+        } catch (err) {
+          if (prev) {
+            digestState.feedbackById[itemId] = prev;
+          } else {
+            delete digestState.feedbackById[itemId];
+          }
+          renderDigest();
+          if (typeof window.showToast === 'function') {
+            window.showToast('Could not save feedback right now.', 'error');
+          }
+          console.error('Digest feedback write failed:', err);
+        }
+      }
+
+      var container = document.getElementById('digestContent');
+      if (container) {
+        container.addEventListener('click', function (e) {
+          var voteBtn = e.target.closest('[data-digest-vote]');
+          if (voteBtn) {
+            e.preventDefault();
+            toggleDigestVote(voteBtn.dataset.digestId, voteBtn.dataset.digestVote);
+            return;
+          }
+          var dayBtn = e.target.closest('[data-digest-day]');
+          if (dayBtn && dayBtn.dataset.digestDay) {
+            var dates = sortedDates();
+            digestState.pinnedDate = dayBtn.dataset.digestDay === dates[0] ? null : dayBtn.dataset.digestDay;
+            renderDigest();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        container.addEventListener('change', function (e) {
+          if (e.target && e.target.id === 'digestDaySelect' && e.target.value) {
+            var dates = sortedDates();
+            digestState.pinnedDate = e.target.value === dates[0] ? null : e.target.value;
+            renderDigest();
+          }
+        });
+      }
+
+      function openDigest() {
+        digestState.pinnedDate = null;
+        renderDigest();
+      }
+
+      document.addEventListener('hub:config-changed', function () {
+        subscribeDigest();
+        if (location.hash === '#digest') renderDigest();
+      });
+
+      var digestWarmup = setInterval(function () {
+        var phase = runtime();
+        if (!phase || !phase.database || !phase.familyId) return;
+        clearInterval(digestWarmup);
+        subscribeDigest();
+        if (location.hash === '#digest') renderDigest();
+      }, 400);
+
+      window.openDigest = openDigest;
+      window.renderDigest = renderDigest;
     })();
   </script>
 </body>

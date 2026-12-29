@@ -32,9 +32,13 @@ scripts/recipes/service-account.json
 events-inbox/_tmp-*.json
 scripts/events/service-account.json
 
-# Private fitness exports / reviewed meal batches / server secrets
+# Local environment / server secrets
 .env*
 !.env.example
-fitness-inbox/*
-!fitness-inbox/README.md
-!fitness-inbox/.gitkeep
+
+# Daily digest: private profile, job prompt, batches, team notes (repo is public)
+DIGEST_PROFILE.md
+digest-inbox/*
+!digest-inbox/README.md
+.ai_runtime/scheduled/digest-prompt.md
+TEAM-*.md

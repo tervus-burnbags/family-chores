@@ -12,7 +12,7 @@ test('opens straight to the games with nothing else showing', async ({ page }) =
   await expect(page.locator('#headerTitle')).toHaveText("Pops' Games");
   await expect(page.locator('[data-fun-open="ttt"]')).toBeVisible();
   await expect(page.locator('[data-fun-open="snake"]')).toBeVisible();
-  for (const sel of ['#tabBar', '#composer', '#familyModal', '#headerSettingsButton', '#fitnessCornerLink']) {
+  for (const sel of ['#tabBar', '#composer', '#familyModal', '#headerSettingsButton', '#digestHeaderButton']) {
     await expect(page.locator(sel)).toBeHidden();
   }
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', 'play-manifest.json');

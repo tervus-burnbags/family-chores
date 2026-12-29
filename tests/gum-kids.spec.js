@@ -22,7 +22,7 @@ test('alex link opens only Bubble Gum Math, for Alex, with nowhere else to go', 
   await expect(page.locator('[data-math-player]')).toHaveCount(0);
   await expect(page.locator('.fun-back-btn')).toBeHidden();
   await expect(page.locator('[data-fun-open="ttt"]')).toHaveCount(0);
-  for (const sel of ['#tabBar', '#composer', '#familyModal', '#headerSettingsButton']) {
+  for (const sel of ['#tabBar', '#composer', '#familyModal', '#headerSettingsButton', '#digestHeaderButton']) {
     await expect(page.locator(sel)).toBeHidden();
   }
   await expect(page.locator('.arcade-how')).toContainText('30 right in 90 seconds');
