@@ -20,7 +20,8 @@ Votes live outside the day record, so re-importing a day never wipes them. Diges
   "date": "2026-12-29",
   "items": [
     { "topic": "ai", "headline": "Plain factual headline", "summary": "One to five sentences.",
-      "url": "https://example.com/story", "source": "Example News", "publishedAt": "2026-12-29" }
+      "url": "https://example.com/story", "source": "Example News", "publishedAt": "2026-12-29",
+      "more": [{ "source": "Other News", "url": "https://example.org/same-story" }] }
   ],
   "quiet": ["schools", "bengals"]
 }
@@ -42,6 +43,7 @@ Votes live outside the day record, so re-importing a day never wipes them. Diges
 | `items.{id}.source` | string | Publisher. |
 | `items.{id}.publishedAt` | string | `YYYY-MM-DD` from the page, or empty. |
 | `items.{id}.update` | `true` | Optional: follows up a story shown in the last 7 days. |
+| `items.{id}.more` | array | Optional: up to 3 other articles the summary draws on, each `{source, url}` (`https://`). Shown as "Also: ...". |
 | `quiet` | string[] | Topic keys with nothing worth telling today. |
 
 Import limits: at most 14 stories; plain text only (no `<` or `>`); each link once per day; a link used in the last 7 days is refused unless `update` is `true`; age by `publishedAt`: world, US, AI and sports up to 3 days; events, schools, NC, Charlotte and projects up to 7.
@@ -73,7 +75,7 @@ A new key needs a line in `TOPICS` in `scripts/digest/_lib.js` and a title in `D
 { "vote": "yes", "at": 1767010000000, "topic": "ai", "headline": "...", "url": "https://...", "date": "2026-12-29" }
 ```
 
-`vote` is `"yes"` (Interested) or `"no"` (Not interested). Tapping the active choice again clears it and removes the record. The headline and link are copied in, so a vote still means something after its day is removed.
+`vote` is `"yes"` (thumbs up) or `"no"` (thumbs down). Tapping the active choice again clears it and removes the record. The headline and link are copied in, so a vote still means something after its day is removed.
 
 ## Scripts (`scripts/digest/`)
 

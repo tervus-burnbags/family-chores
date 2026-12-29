@@ -5579,44 +5579,63 @@
     }
 
     .digest-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      padding-top: 4px;
+      margin: -4px -8px -8px 0;
     }
 
+    .digest-more {
+      font-size: var(--font-xs);
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .digest-more a {
+      display: inline-block;
+      padding: 6px 2px;
+      color: #1d4ed8;
+    }
+
+    .digest-votes {
+      display: flex;
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+
+    /* Quiet icons with a full-size tap area. */
     .digest-vote-btn {
-      min-height: var(--tap);
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--bg);
-      color: #334155;
-      font: inherit;
-      font-size: var(--font-sm);
-      font-weight: 700;
+      width: var(--tap);
+      height: var(--tap);
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #64748b;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+      transition: background 0.14s ease, color 0.14s ease;
     }
 
     .digest-vote-btn:active {
-      transform: scale(0.98);
+      background: var(--bg);
+    }
+
+    .digest-vote-btn.active svg {
+      fill: currentColor;
+      fill-opacity: 0.25;
     }
 
     .digest-vote-btn.vote-yes.active {
-      background: #dcfce7;
-      border-color: #22c55e;
-      color: #166534;
+      color: #15803d;
     }
 
     .digest-vote-btn.vote-no.active {
-      background: #fee2e2;
-      border-color: #f87171;
-      color: #991b1b;
+      color: #b91c1c;
     }
 
     .digest-footer {
@@ -5663,10 +5682,6 @@
     @media (max-width: 380px) {
       .digest-card {
         padding: 14px;
-      }
-      .digest-vote-btn {
-        font-size: 0.8rem;
-        padding: 10px 8px;
       }
     }
 
@@ -15478,7 +15493,7 @@
   </script>
   <script>
     // Daily Digest view (#digest): calm once-a-day briefing grouped by topic,
-    // with Interested / Not interested reactions saved to families/{id}/digest/feedback/{itemId}.
+    // with thumbs up / down votes saved to families/{id}/digest/feedback/{itemId}.
     (function () {
       var DIGEST_TOPIC_TITLES = {
         world: 'World',
@@ -15592,7 +15607,8 @@
               url: safeDigestUrl(it.url),
               source: String(it.source || '').trim(),
               publishedAt: String(it.publishedAt || '').trim(),
-              update: Boolean(it.update)
+              update: Boolean(it.update),
+              more: normalizeMore(it.more)
             });
           });
         } else if (itemsRaw && typeof itemsRaw === 'object') {
@@ -15608,7 +15624,8 @@
               url: safeDigestUrl(it.url),
               source: String(it.source || '').trim(),
               publishedAt: String(it.publishedAt || '').trim(),
-              update: Boolean(it.update)
+              update: Boolean(it.update),
+              more: normalizeMore(it.more)
             });
           });
         }
@@ -15688,6 +15705,23 @@
         };
       }
 
+      // Other articles the summary draws on.
+      function normalizeMore(raw) {
+        if (!raw || typeof raw !== 'object') return [];
+        return Object.keys(raw).map(function (key) {
+          var it = raw[key] || {};
+          return { source: String(it.source || '').trim(), url: safeDigestUrl(it.url) };
+        }).filter(function (it) { return it.source && it.url; }).slice(0, 3);
+      }
+
+      function voteButton(item, vote, value, label, path) {
+        var on = vote === value;
+        return '<button type="button" class="digest-vote-btn vote-' + value + (on ? ' active' : '') + '"' +
+          ' data-digest-id="' + escapeDigestHtml(item.id) + '" data-digest-vote="' + value + '"' +
+          ' aria-label="' + label + '" title="' + label + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg></button>';
+      }
+
       function groupItemsByTopic(items) {
         var groups = [];
         var byKey = {};
@@ -15714,6 +15748,9 @@
         if (item.publishedAt) {
           metaParts.push(escapeDigestHtml(formatShortDate(item.publishedAt)));
         }
+        var moreHtml = item.more.map(function (link) {
+          return '<a href="' + escapeDigestHtml(link.url) + '" target="_blank" rel="noopener noreferrer">' + escapeDigestHtml(link.source) + '</a>';
+        }).join(' &middot; ');
         return '<article class="' + cardClass + '" data-digest-id="' + escapeDigestHtml(item.id) + '">' +
           '<div class="digest-card-top">' +
             (item.update ? '<span class="digest-update-badge">Update</span>' : '') +
@@ -15722,12 +15759,11 @@
           '</div>' +
           '<p class="digest-summary">' + escapeDigestHtml(item.summary) + '</p>' +
           '<div class="digest-actions">' +
-            '<button type="button" class="digest-vote-btn vote-yes' + (vote === 'yes' ? ' active' : '') + '"' +
-              ' data-digest-id="' + escapeDigestHtml(item.id) + '" data-digest-vote="yes"' +
-              ' aria-pressed="' + (vote === 'yes' ? 'true' : 'false') + '">Interested</button>' +
-            '<button type="button" class="digest-vote-btn vote-no' + (vote === 'no' ? ' active' : '') + '"' +
-              ' data-digest-id="' + escapeDigestHtml(item.id) + '" data-digest-vote="no"' +
-              ' aria-pressed="' + (vote === 'no' ? 'true' : 'false') + '">Not interested</button>' +
+            (moreHtml ? '<div class="digest-more">Also: ' + moreHtml + '</div>' : '') +
+            '<div class="digest-votes">' +
+              voteButton(item, vote, 'yes', 'More like this', '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>') +
+              voteButton(item, vote, 'no', 'Less like this', '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>') +
+            '</div>' +
           '</div>' +
         '</article>';
       }

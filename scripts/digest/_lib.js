@@ -17,6 +17,7 @@ const VOTES = ['yes', 'no'];
 const MAX_STORIES = 14;
 const MAX_SENTENCES = 5;
 const MAX_WORDS = 110;
+const MAX_MORE = 3;
 const MAX_HEADLINE_CHARS = 120;
 const FAST_MAX_AGE = 3;   // days; past 1 day it's a warning, past 3 an error
 const SLOW_MAX_AGE = 7;
@@ -122,6 +123,20 @@ function validateDigest(d) {
       else if (age > 1 && !SLOW_TOPICS.includes(item.topic)) warnings.push(label + ': ' + age + ' days old.');
     }
 
+    const more = item.more === undefined ? [] : item.more;
+    if (!Array.isArray(more) || more.length > MAX_MORE) {
+      errors.push(label + ': more must be a list of at most ' + MAX_MORE + ' other articles.');
+    } else {
+      more.forEach((m) => {
+        if (!m || !text(m.source) || /[<>]/.test(text(m.source)) || !/^https:\/\/[^\s/]+\.[^\s/]+/i.test(text(m.url))) {
+          errors.push(label + ': each entry in more needs a plain-text source and an https:// url.');
+        } else if (text(item.url) && urlKey(m.url) === urlKey(item.url)) {
+          errors.push(label + ': more repeats the main link.');
+        }
+      });
+      if (!more.length) warnings.push(label + ': only one source.');
+    }
+
     if (text(item.url)) {
       const key = urlKey(item.url);
       if (seen.has(key)) errors.push(label + ': same link used twice (also ' + seen.get(key) + ').');
@@ -155,6 +170,7 @@ module.exports = {
   MAX_STORIES,
   MAX_SENTENCES,
   MAX_WORDS,
+  MAX_MORE,
   REPEAT_DAYS,
   KEEP_DAYS
 };

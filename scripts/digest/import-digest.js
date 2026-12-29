@@ -64,6 +64,7 @@ async function main() {
       url: lib.text(item.url), source: lib.text(item.source), publishedAt: lib.text(item.publishedAt)
     };
     if (item.update) items[id].update = true;
+    if (item.more && item.more.length) items[id].more = item.more.map((m) => ({ source: lib.text(m.source), url: lib.text(m.url) }));
   });
   const updates = {};
   updates[digest.date] = { date: digest.date, generatedAt: Date.now(), items, quiet: digest.quiet || [] };

@@ -38,3 +38,11 @@ test('every topic has a title in the app', () => {
   const titles = html.match(/DIGEST_TOPIC_TITLES = \{([\s\S]*?)\}/)[1];
   for (const key of TOPICS) assert.match(titles, new RegExp('\\b' + key + ':'), key);
 });
+
+test('other articles: up to 3, https, not the main link', () => {
+  const m = { source: 'B', url: 'https://example.org/b' };
+  assert.deepEqual(check([item({ more: [m] })]), []);
+  assert.match(check([item({ more: [m, m, m, m] })])[0], /at most 3/);
+  assert.match(check([item({ more: [{ source: 'B', url: 'http://example.org/b' }] })])[0], /https/);
+  assert.match(check([item({ more: [{ source: 'B', url: 'https://example.com/a' }] })])[0], /repeats/);
+});

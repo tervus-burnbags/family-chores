@@ -51,7 +51,8 @@ const days = {
         summary: 'Negotiators finalized tariff reductions across twelve participating nations. Ratification votes begin in February.',
         url: 'https://example.com/world-trade',
         source: 'AP News',
-        publishedAt: '2026-12-29'
+        publishedAt: '2026-12-29',
+        more: [{ source: 'BBC <b>', url: 'https://example.org/trade' }, { source: 'Bad link', url: 'javascript:alert(1)' }]
       },
       dig_ai0000000001: {
         id: 'dig_ai0000000001',

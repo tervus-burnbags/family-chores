@@ -72,9 +72,15 @@ test('escapes HTML and refuses non-https links', async ({ page }) => {
   await expect(xssCard.locator('a.digest-headline')).toHaveCount(0);
   await expect(xssCard.locator('.digest-summary b')).toHaveCount(0);
   await expect(xssCard.locator('.digest-meta i')).toHaveCount(0);
+
+  const more = page.locator('.digest-card[data-digest-id="dig_world0000001"] .digest-more a');
+  await expect(more).toHaveCount(1);
+  await expect(more).toHaveText('BBC <b>');
+  await expect(more).toHaveAttribute('href', 'https://example.org/trade');
+  await expect(xssCard.locator('.digest-more')).toHaveCount(0);
 });
 
-test('Interested / Not interested votes persist across reload and clear when tapped again', async ({ page }) => {
+test('thumbs up / down votes persist across reload and clear when tapped again', async ({ page }) => {
   await loginAs(page);
   await page.goto('/#digest');
   await page.waitForSelector('.digest-card', { timeout: 15000 });
@@ -86,7 +92,7 @@ test('Interested / Not interested votes persist across reload and clear when tap
   if (await yesBtn.getAttribute('aria-pressed') === 'true') await yesBtn.click();
   if (await noBtn.getAttribute('aria-pressed') === 'true') await noBtn.click();
 
-  // Vote Interested and verify it survives a full page reload
+  // Thumbs up, and verify it survives a full page reload
   await yesBtn.click();
   await expect(yesBtn).toHaveClass(/active/);
   await expect(yesBtn).toHaveAttribute('aria-pressed', 'true');
@@ -98,7 +104,7 @@ test('Interested / Not interested votes persist across reload and clear when tap
   await expect(page.locator('.digest-card[data-digest-id="dig_world0000001"] [data-digest-vote="yes"]')).toHaveClass(/active/);
   await expect(page.locator('.digest-card[data-digest-id="dig_world0000001"] [data-digest-vote="yes"]')).toHaveAttribute('aria-pressed', 'true');
 
-  // Switch to Not interested and verify across reload
+  // Switch to thumbs down, and verify across reload
   await page.locator('.digest-card[data-digest-id="dig_world0000001"] [data-digest-vote="no"]').click();
   await expect(page.locator('.digest-card[data-digest-id="dig_world0000001"] [data-digest-vote="no"]')).toHaveClass(/active/);
   await expect(page.locator('.digest-card[data-digest-id="dig_world0000001"] [data-digest-vote="yes"]')).not.toHaveClass(/active/);
