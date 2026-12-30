@@ -32,6 +32,36 @@ test('the id depends only on the link, not its tracking tags', () => {
   assert.match(lib.itemId('https://example.com/a'), /^dig_[0-9a-f]{12}$/);
 });
 
+test('games: right day in Eastern time, order, channel, and finished games left out', () => {
+  const { readGame, buildItem } = require('./games');
+  const ev = (date, over) => ({
+    date, timeValid: true, links: [{ href: 'https://www.espn.com/x/game/_/gameId/' + Date.parse(date) + '/a-b' }],
+    competitions: [Object.assign({
+      status: { type: { name: 'STATUS_SCHEDULED' } }, notes: [], broadcasts: [{ media: { shortName: 'USA Net' } }],
+      competitors: [{ homeAway: 'away', team: { id: '1', displayName: 'Us' } }, { homeAway: 'home', team: { id: '2', displayName: 'Them' } }]
+    }, over)]
+  });
+  const team = { name: 'Bengals', id: '1' };
+  // 8:15 PM Eastern on Dec 31 is already Jan 1 in UTC.
+  const late = readGame(team, ev('2027-01-01T01:15Z'), '2026-12-30');
+  assert.equal(late.line, 'Tomorrow, 8:15 PM: Bengals at Them, on USA Network');
+  const today = readGame(team, ev('2026-12-30T17:00Z'), '2026-12-30');
+  assert.equal(today.line, 'Today, noon: Bengals at Them, on USA Network');
+  assert.equal(readGame(team, ev('2027-01-01T17:00Z'), '2026-12-30'), null);
+  assert.equal(readGame(team, ev('2026-12-30T17:00Z', { status: { type: { name: 'STATUS_FINAL', completed: true } } }), '2026-12-30'), null);
+  const item = buildItem([late, today], '2026-12-30');
+  assert.equal(item.headline, 'Bengals today; Bengals tomorrow');
+  assert.equal(item.summary.split('\n')[0], today.line);
+  assert.equal(buildItem([], '2026-12-30'), null);
+});
+test('a digest file may not write its own games', () => assert.match(check([item({ topic: 'games' })])[0], /import adds/));
+test('reads the Google Trends feed, busiest first', () => {
+  const { parseTrends } = require('./trends');
+  const t = parseTrends('<item><title>small</title><ht:approx_traffic>100+</ht:approx_traffic></item><item><title>a &amp; b</title><ht:approx_traffic>5000+</ht:approx_traffic><ht:news_item><ht:news_item_title>N</ht:news_item_title><ht:news_item_url>https://x.com</ht:news_item_url></ht:news_item></item>');
+  assert.equal(t[0].search, 'a & b');
+  assert.equal(t[0].news[0].title, 'N');
+});
+
 test('every topic has a title in the app', () => {
   const { TOPICS } = require('./_lib');
   const html = require('fs').readFileSync(require('path').join(__dirname, '../../index.html'), 'utf8');

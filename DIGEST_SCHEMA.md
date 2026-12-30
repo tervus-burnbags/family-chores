@@ -46,12 +46,15 @@ Votes live outside the day record, so re-importing a day never wipes them. Diges
 | `items.{id}.more` | array | Optional: up to 3 other articles the summary draws on, each `{source, url}` (`https://`). Shown as "Also: ...". |
 | `quiet` | string[] | Topic keys with nothing worth telling today. |
 
-Import limits: at most 14 stories; plain text only (no `<` or `>`); each link once per day; a link used in the last 7 days is refused unless `update` is `true`; age by `publishedAt`: world, US, AI and sports up to 3 days; events, schools, NC, Charlotte and projects up to 7.
+The import adds one more story itself, first in the list: `games`, the followed teams' games today and tomorrow, straight from ESPN (`scripts/digest/games.js`). A digest file may not contain one. Its summary has one line per game.
+
+Import limits: at most 20 stories (games not counted); plain text only (no `<` or `>`); each link once per day; a link used in the last 7 days is refused unless `update` is `true`; age by `publishedAt`: world, US, AI and sports up to 3 days; events, schools, NC, Charlotte and projects up to 7.
 
 ## Topic keys and display titles
 
 | Key | Title in the app |
 |---|---|
+| `games` | Games today and tomorrow (added by the import) |
 | `world` | World |
 | `us` | US & politics |
 | `talk` | What people are talking about |
@@ -61,6 +64,7 @@ Import limits: at most 14 stories; plain text only (no `<` or `>`); each link on
 | `charlotte` | Charlotte |
 | `events` | Coming up in Charlotte |
 | `schools` | Catholic schools |
+| `liverpool` | Liverpool |
 | `charlottefc` | Charlotte FC |
 | `gators` | Gators |
 | `bearcats` | Bearcats |
@@ -81,6 +85,8 @@ A new key needs a line in `TOPICS` in `scripts/digest/_lib.js` and a title in `D
 ## Scripts (`scripts/digest/`)
 
 - `node scripts/digest/import-digest.js digest-inbox/<date>.json [--dry-run]`: validate and write one day (replaces that day; never touches votes); reads it back.
+- `node scripts/digest/games.js [--date YYYY-MM-DD]`: shows the games story the import will add.
+- `node scripts/digest/trends.js`: what the US and North Carolina are searching for now, from Google Trends' public feed. Leads only.
 - `node scripts/digest/list-digest.js [--days 7]`: JSON with vote totals by topic, every vote (newest first) and the recent stories.
 - `node --test scripts/digest/digest.test.js`: offline tests of validation and ids.
 

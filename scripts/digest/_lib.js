@@ -10,11 +10,12 @@
 const crypto = require('crypto');
 const events = require('../events/_lib');
 
-const TOPICS = ['world', 'us', 'talk', 'celebs', 'ai', 'nc', 'charlotte', 'events', 'schools', 'charlottefc', 'gators', 'bearcats', 'bengals', 'interests', 'projects'];
+// 'games' is added by import-digest.js from games.js; a digest file may not contain it.
+const TOPICS = ['games', 'world', 'us', 'talk', 'celebs', 'ai', 'nc', 'charlotte', 'events', 'schools', 'liverpool', 'charlottefc', 'gators', 'bearcats', 'bengals', 'interests', 'projects'];
 // Topics that move slowly: a story up to SLOW_MAX_AGE days old is fine if he hasn't had it.
 const SLOW_TOPICS = ['events', 'schools', 'nc', 'charlotte', 'interests', 'projects'];
 const VOTES = ['yes', 'no'];
-const MAX_STORIES = 14;
+const MAX_STORIES = 20;
 const MAX_SENTENCES = 5;
 const MAX_WORDS = 110;
 const MAX_MORE = 3;
@@ -96,6 +97,7 @@ function validateDigest(d) {
   d.items.forEach((item, i) => {
     const label = '#' + (i + 1) + (item && text(item.headline) ? ' "' + text(item.headline).slice(0, 50) + '"' : '');
     if (!item || typeof item !== 'object') { errors.push(label + ' is not an object.'); return; }
+    if (item.topic === 'games') errors.push(label + ': leave games out; the import adds them.');
     if (!TOPICS.includes(item.topic)) errors.push(label + ': unknown topic "' + item.topic + '". Use one of: ' + TOPICS.join(', ') + '.');
     ['headline', 'summary', 'url', 'source'].forEach((f) => {
       if (!text(item[f])) errors.push(label + ': missing ' + f + '.');
@@ -145,7 +147,7 @@ function validateDigest(d) {
   });
 
   const covered = new Set(d.items.map((item) => item && item.topic).concat(quiet));
-  const missing = TOPICS.filter((t) => !covered.has(t));
+  const missing = TOPICS.filter((t) => t !== 'games' && !covered.has(t));
   if (missing.length) warnings.push('Not in items or quiet: ' + missing.join(', ') + '.');
   return { errors, warnings };
 }

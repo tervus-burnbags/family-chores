@@ -5,12 +5,14 @@
 //   node import-digest.js ..\..\digest-inbox\2026-12-29.json
 //
 // Input: { "date": "YYYY-MM-DD", "items": [...], "quiet": ["bengals"] }.
+// Games today and tomorrow are added first, from ESPN (games.js).
 // Re-running a day replaces it. Ids come from the link, so votes stay attached. A link used in the last 7 days is refused unless the
 // item has "update": true. Digests over 30 days old are removed; votes never are.
 
 const fs = require('fs');
 const path = require('path');
 const lib = require('./_lib');
+const { getGames } = require('./games');
 
 async function main() {
   const { positional, flags } = lib.parseCliArgs(process.argv.slice(2));
@@ -55,8 +57,12 @@ async function main() {
     process.exit(1);
   }
 
+  const games = await getGames(digest.date);
+  games.warnings.forEach((w) => console.log('Note: ' + w));
+  const stories = (games.item ? [games.item] : []).concat(digest.items);
+
   const items = {};
-  digest.items.forEach((item, i) => {
+  stories.forEach((item, i) => {
     const id = lib.itemId(item.url);
     items[id] = {
       id, order: i, topic: item.topic,
@@ -72,13 +78,13 @@ async function main() {
   old.forEach((key) => { updates[key] = null; });
 
   const tag = dryRun ? '[dry run] ' : '';
-  console.log(tag + digest.date + ': ' + digest.items.length + ' stories' +
+  console.log(tag + digest.date + ': ' + stories.length + ' stories' +
     (existing[digest.date] ? ', replacing the earlier version' : '') + (old.length ? '; removing old days: ' + old.join(', ') : ''));
   Object.values(items).forEach((item) => console.log('  ' + item.id + '  ' + item.topic + '  ' + item.headline));
   if (dryRun) { console.log('Nothing was written.'); return; }
   await ref.update(updates);
   const saved = (await ref.child(digest.date + '/items').once('value')).val() || {};
-  if (Object.keys(saved).length !== digest.items.length) lib.die('Read-back mismatch: ' + Object.keys(saved).length + ' saved.');
+  if (Object.keys(saved).length !== stories.length) lib.die('Read-back mismatch: ' + Object.keys(saved).length + ' saved.');
   console.log('Written and read back: ' + Object.keys(saved).length + ' stories.');
 }
 
