@@ -11,7 +11,13 @@ const crypto = require('crypto');
 const events = require('../events/_lib');
 
 // 'games' is added by import-digest.js from games.js; a digest file may not contain it.
-const TOPICS = ['games', 'world', 'us', 'talk', 'celebs', 'ai', 'nc', 'charlotte', 'events', 'schools', 'liverpool', 'charlottefc', 'gators', 'bearcats', 'bengals', 'interests', 'projects'];
+// The order is the page order, like a newspaper: front page, local, tech and life, sports last.
+const TOPICS = [
+  'world', 'us', 'talk',
+  'charlotte', 'nc', 'schools', 'events',
+  'ai', 'interests', 'projects', 'celebs',
+  'games', 'sports', 'liverpool', 'gators', 'bearcats', 'bengals', 'charlottefc'
+];
 // Topics that move slowly: a story up to SLOW_MAX_AGE days old is fine if he hasn't had it.
 const SLOW_TOPICS = ['events', 'schools', 'nc', 'charlotte', 'interests', 'projects'];
 const VOTES = ['yes', 'no'];
@@ -77,6 +83,11 @@ function daysBetween(fromKey, toKey) {
   const b = parseISODate(toKey);
   if (!a || !b) return null;
   return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+
+// Page order by topic; stories within a topic keep their order.
+function inPageOrder(items) {
+  return items.slice().sort((a, b) => TOPICS.indexOf(a.topic) - TOPICS.indexOf(b.topic));
 }
 
 // Returns { errors, warnings }. Errors stop the import; warnings are printed.
@@ -161,6 +172,7 @@ module.exports = {
   digestRef,
   feedbackRef,
   validateDigest,
+  inPageOrder,
   countSentences,
   countWords,
   urlKey,

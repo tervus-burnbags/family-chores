@@ -44,15 +44,26 @@ test('games: right day in Eastern time, order, channel, and finished games left 
   const team = { name: 'Bengals', id: '1' };
   // 8:15 PM Eastern on Dec 31 is already Jan 1 in UTC.
   const late = readGame(team, ev('2027-01-01T01:15Z'), '2026-12-30');
-  assert.equal(late.line, 'Tomorrow, 8:15 PM: Bengals at Them, on USA Network');
+  assert.equal(late.line, 'Tomorrow, 8:15 PM ET: Bengals at Them, on USA Network');
   const today = readGame(team, ev('2026-12-30T17:00Z'), '2026-12-30');
-  assert.equal(today.line, 'Today, noon: Bengals at Them, on USA Network');
+  assert.equal(today.line, 'Today, noon ET: Bengals at Them, on USA Network');
   assert.equal(readGame(team, ev('2027-01-01T17:00Z'), '2026-12-30'), null);
   assert.equal(readGame(team, ev('2026-12-30T17:00Z', { status: { type: { name: 'STATUS_FINAL', completed: true } } }), '2026-12-30'), null);
   const item = buildItem([late, today], '2026-12-30');
   assert.equal(item.headline, 'Bengals today; Bengals tomorrow');
   assert.equal(item.summary.split('\n')[0], today.line);
   assert.equal(buildItem([], '2026-12-30'), null);
+});
+test('names a channel the family has when there is one, and says when there is none', () => {
+  const { pickChannel } = require('./games');
+  assert.equal(pickChannel(['ESPN2', 'Disney+'], ['disney+']), ', on Disney+');
+  assert.equal(pickChannel(['USA Net', 'Universo'], ['espn']), ', on USA Network (not one of our channels)');
+  assert.equal(pickChannel(['Fox'], ['fox']), ', on FOX');
+  assert.equal(pickChannel([], ['espn']), '');
+});
+test('stories go in page order, sports last, keeping their order within a section', () => {
+  const out = lib.inPageOrder([{ topic: 'gators', n: 1 }, { topic: 'games' }, { topic: 'talk', n: 1 }, { topic: 'world' }, { topic: 'talk', n: 2 }]);
+  assert.deepEqual(out.map((x) => x.topic + (x.n || '')), ['world', 'talk1', 'talk2', 'games', 'gators1']);
 });
 test('a digest file may not write its own games', () => assert.match(check([item({ topic: 'games' })])[0], /import adds/));
 test('reads the Google Trends feed, busiest first', () => {

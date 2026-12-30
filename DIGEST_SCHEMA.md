@@ -46,7 +46,7 @@ Votes live outside the day record, so re-importing a day never wipes them. Diges
 | `items.{id}.more` | array | Optional: up to 3 other articles the summary draws on, each `{source, url}` (`https://`). Shown as "Also: ...". |
 | `quiet` | string[] | Topic keys with nothing worth telling today. |
 
-The import adds one more story itself, first in the list: `games`, the followed teams' games today and tomorrow, straight from ESPN (`scripts/digest/games.js`). A digest file may not contain one. Its summary has one line per game.
+The import puts stories in page order (the order of `TOPICS`: front page, local, tech and life, sports last) and adds one more itself, at the start of the sports part: `games`, the followed teams' games today and tomorrow, straight from ESPN (`scripts/digest/games.js`). A digest file may not contain one. Its summary has one line per game.
 
 Import limits: at most 20 stories (games not counted); plain text only (no `<` or `>`); each link once per day; a link used in the last 7 days is refused unless `update` is `true`; age by `publishedAt`: world, US, AI and sports up to 3 days; events, schools, NC, Charlotte and projects up to 7.
 
@@ -64,6 +64,7 @@ Import limits: at most 20 stories (games not counted); plain text only (no `<` o
 | `charlotte` | Charlotte |
 | `events` | Coming up in Charlotte |
 | `schools` | Catholic schools |
+| `sports` | Big in sports |
 | `liverpool` | Liverpool |
 | `charlottefc` | Charlotte FC |
 | `gators` | Gators |

@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // Games today and tomorrow for the teams the family follows, from ESPN's schedules.
-// import-digest.js adds the result as the first story, so no AI ever retypes a day, time or channel.
+// import-digest.js adds the result to the sports section, so no AI ever retypes a day, time or channel.
 //
 //   node games.js [--date 2026-12-30]     prints the story, or "No games"
+
+const fs = require('fs');
+const path = require('path');
 
 const BASE = 'https://site.api.espn.com/apis/site/v2/sports/';
 const TZ = 'America/New_York';
@@ -15,7 +18,9 @@ const TEAMS = [
   { name: 'Bengals', path: 'football/nfl/teams/4/schedule', id: '4' },
   { name: 'Charlotte FC', path: 'soccer/all/teams/21300/schedule?fixture=true', id: '21300' }
 ];
-const CHANNELS = { 'USA Net': 'USA Network', Fox: 'FOX' };
+const CHANNELS = { 'USA Net': 'USA Network', Fox: 'FOX', TNT: 'TNT and HBO Max' };
+// Private list of what the family can watch: digest-inbox/channels.json, {"have": ["ESPN", ...]}. Not in the repo; optional.
+const CHANNELS_FILE = path.join(__dirname, '../../digest-inbox/channels.json');
 const SKIP_CHANNELS = ['ERADM', 'Universo', 'Tele', 'Telemundo'];
 
 const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -24,9 +29,19 @@ function nextDay(key) {
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
+function ourChannels() {
+  try { return JSON.parse(fs.readFileSync(CHANNELS_FILE, 'utf8')).have.map((c) => c.toLowerCase()); } catch (e) { return null; }
+}
+// One channel to name: one we have if there is one. Without the list, just the first.
+function pickChannel(names, have) {
+  const all = names.filter((n) => n && !SKIP_CHANNELS.includes(n)).map((n) => CHANNELS[n] || n);
+  if (!all.length) return '';
+  const ours = have && all.find((n) => have.includes(n.toLowerCase()));
+  return ', on ' + (ours || all[0]) + (have && !ours ? ' (not one of our channels)' : '');
+}
 const plain = (s) => String(s || '').replace(/[<>]/g, '').trim();
 
-function readGame(team, event, date) {
+function readGame(team, event, date, have) {
   const comp = (event.competitions || [])[0];
   if (!comp || !event.date) return null;
   const type = (comp.status && comp.status.type) || {};
@@ -39,10 +54,9 @@ function readGame(team, event, date) {
   if (!us || !them) return null;
   const opponent = plain((team.college && them.team.location) || them.team.displayName || them.team.shortDisplayName);
   const joiner = comp.neutralSite || (team.college && /bowl/i.test(JSON.stringify(comp.notes || []))) ? 'vs.' : us.homeAway === 'home' ? 'vs.' : 'at';
-  const channel = (comp.broadcasts || []).map((b) => (b.media && b.media.shortName) || (b.names || [])[0])
-    .filter((n) => n && !SKIP_CHANNELS.includes(n)).map((n) => CHANNELS[n] || n)[0];
+  const channel = pickChannel((comp.broadcasts || []).map((b) => (b.media && b.media.shortName) || (b.names || [])[0]), have);
   const time = event.timeValid === false || comp.timeValid === false ? 'time not set'
-    : new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(start).replace(/\s/g, ' ').replace('12:00 PM', 'noon').replace(':00', '');
+    : new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(start).replace(/\s/g, ' ').replace('12:00 PM', 'noon').replace(':00', '') + ' ET';
   const note = plain(((comp.notes || []).find((n) => /bowl|final|round|cup|championship|playoff/i.test(n.headline || '')) || {}).headline);
   const link = ((event.links || []).find((l) => /^https:\/\/www\.espn\.com\/.*\/gameId\//.test(l.href || '')) || {}).href;
   if (!link) return null;
@@ -50,7 +64,7 @@ function readGame(team, event, date) {
   return {
     start: start.getTime(), today: key === date, team: team.name, url: link,
     line: (key === date ? 'Today' : 'Tomorrow') + ', ' + time + ': ' + team.name + ' ' + joiner + ' ' + opponent +
-      (detail ? ' (' + detail + ')' : '') + (channel ? ', on ' + channel : '')
+      (detail ? ' (' + detail + ')' : '') + channel
   };
 }
 
@@ -76,12 +90,14 @@ function buildItem(games, date) {
 
 async function getGames(date) {
   const warnings = [];
+  const have = ourChannels();
+  if (!have) warnings.push('Games: no channel list, so channels are not marked.');
   const found = await Promise.all(TEAMS.map(async (team) => {
     try {
       const res = await fetch(BASE + team.path, { signal: AbortSignal.timeout(15000) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
-      return (data.events || []).map((e) => readGame(team, e, date)).filter(Boolean);
+      return (data.events || []).map((e) => readGame(team, e, date, have)).filter(Boolean);
     } catch (e) {
       warnings.push('Games: could not read ' + team.name + (team.sport ? ' ' + team.sport : '') + ' (' + e.message + '). Say so in the log.');
       return [];
@@ -90,7 +106,7 @@ async function getGames(date) {
   return { item: buildItem(found.flat(), date), warnings };
 }
 
-module.exports = { getGames, readGame, buildItem, TEAMS };
+module.exports = { pickChannel, getGames, readGame, buildItem, TEAMS };
 
 if (require.main === module) {
   const i = process.argv.indexOf('--date');

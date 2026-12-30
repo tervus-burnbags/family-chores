@@ -5,7 +5,7 @@
 //   node import-digest.js ..\..\digest-inbox\2026-12-29.json
 //
 // Input: { "date": "YYYY-MM-DD", "items": [...], "quiet": ["bengals"] }.
-// Games today and tomorrow are added first, from ESPN (games.js).
+// Games today and tomorrow are added from ESPN (games.js), and stories are put in page order (TOPICS).
 // Re-running a day replaces it. Ids come from the link, so votes stay attached. A link used in the last 7 days is refused unless the
 // item has "update": true. Digests over 30 days old are removed; votes never are.
 
@@ -59,7 +59,7 @@ async function main() {
 
   const games = await getGames(digest.date);
   games.warnings.forEach((w) => console.log('Note: ' + w));
-  const stories = (games.item ? [games.item] : []).concat(digest.items);
+  const stories = lib.inPageOrder((games.item ? [games.item] : []).concat(digest.items));
 
   const items = {};
   stories.forEach((item, i) => {
