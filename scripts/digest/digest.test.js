@@ -22,6 +22,33 @@ test('refuses an unknown topic, a non-https link, markup and a stale story', () 
   assert.match(check([item({ publishedAt: '2026-12-10' })])[0], /19 days old/);
   assert.match(check([item({ publishedAt: '2026-12-30' })])[0], /after the digest date/);
 });
+test('the daily extras are not judged on their page date', () => {
+  // Britannica, the Library of Congress, Merriam-Webster and BBC country profiles carry old dates or none.
+  assert.deepEqual(check([item({ topic: 'history', publishedAt: '2019-07-20' })]), []);
+  assert.deepEqual(check([item({ topic: 'word', publishedAt: undefined })]), []);
+  assert.deepEqual(check([item({ topic: 'country', publishedAt: '2016-01-04' })]), []);
+  // Science gets a week; news topics keep their 3 days.
+  assert.deepEqual(check([item({ topic: 'science', publishedAt: '2026-12-25' })]), []);
+  assert.match(check([item({ topic: 'science', publishedAt: '2026-12-21' })])[0], /8 days old/);
+  assert.match(check([item({ topic: 'charlotte', publishedAt: '2026-12-21' })])[0], /8 days old/);
+  // The format and future-date checks still apply to every topic.
+  assert.match(check([item({ topic: 'history', publishedAt: '12/29/2026' })])[0], /YYYY-MM-DD/);
+  assert.match(check([item({ topic: 'word', publishedAt: '2026-12-30' })])[0], /after the digest date/);
+  // An old extra raises no "days old" warning either.
+  const { warnings } = lib.validateDigest({ date: '2026-12-29', items: [item({ topic: 'history', publishedAt: '2019-07-20' })], quiet: [] });
+  assert.equal(warnings.filter((w) => /days old/.test(w)).length, 0);
+});
+test('a 5-day-old Charlotte story is fine but a 5-day-old fast topic is not', () => {
+  assert.deepEqual(check([item({ topic: 'charlotte', publishedAt: '2026-12-24' })]), []);
+  assert.match(check([item({ topic: 'world', publishedAt: '2026-12-24' })])[0], /5 days old/);
+});
+test('only news stories count against the limit', () => {
+  const news = (n) => Array.from({ length: n }, (_, i) => item({ url: 'https://example.com/n' + i }));
+  const extras = ['history', 'word', 'science', 'country'].map((topic, i) => item({ topic, url: 'https://example.com/x' + i, publishedAt: undefined }));
+  assert.deepEqual(check(news(20).concat(extras)), []);
+  assert.match(check(news(21))[0], /21 news stories; the limit is 20/);
+  assert.match(check(news(21).concat(extras))[0], /21 news stories; the limit is 20/);
+});
 test('refuses the same link twice, ignoring tracking tags', () => {
   assert.match(check([item(), item({ url: 'https://www.example.com/a/?utm_source=x' })])[0], /twice/);
 });

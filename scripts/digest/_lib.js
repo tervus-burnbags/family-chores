@@ -20,7 +20,13 @@ const TOPICS = [
   'games', 'sports', 'liverpool', 'gators', 'bearcats', 'bengals', 'charlottefc'
 ];
 // Topics that move slowly: a story up to SLOW_MAX_AGE days old is fine if he hasn't had it.
-const SLOW_TOPICS = ['events', 'schools', 'nc', 'charlotte', 'interests', 'projects'];
+const SLOW_TOPICS = ['events', 'schools', 'nc', 'charlotte', 'interests', 'projects', 'science'];
+// The four daily extras (DIGEST_PROFILE.md): written fresh each day, not news, so they never
+// count against MAX_STORIES.
+const EXTRA_TOPICS = ['history', 'word', 'science', 'country'];
+// Of those, three are reference pages with an old date or none at all (Britannica, the Library
+// of Congress, Merriam-Webster, BBC country profiles): their age says nothing, so don't judge it.
+const UNDATED_TOPICS = ['history', 'word', 'country'];
 const VOTES = ['yes', 'no'];
 const MAX_STORIES = 20;
 const MAX_SENTENCES = 5;
@@ -111,7 +117,12 @@ function validateDigest(d) {
     errors.push('quiet must list topic keys from: ' + TOPICS.join(', ') + '.');
   }
   if (errors.length) return { errors, warnings };
-  if (d.items.length > MAX_STORIES) errors.push(d.items.length + ' stories; the limit is ' + MAX_STORIES + '.');
+  // The daily extras never count against the news sections (DIGEST_PROFILE.md).
+  const newsCount = d.items.filter((item) => !item || !EXTRA_TOPICS.includes(item.topic)).length;
+  if (newsCount > MAX_STORIES) {
+    errors.push(newsCount + ' news stories; the limit is ' + MAX_STORIES + ' (the daily extras ' +
+      EXTRA_TOPICS.join(', ') + ' don\'t count).');
+  }
 
   const seen = new Map();
   d.items.forEach((item, i) => {
@@ -141,6 +152,7 @@ function validateDigest(d) {
       const age = daysBetween(item.publishedAt, d.date);
       const max = SLOW_TOPICS.includes(item.topic) ? SLOW_MAX_AGE : FAST_MAX_AGE;
       if (age < 0) errors.push(label + ': publishedAt is after the digest date.');
+      else if (UNDATED_TOPICS.includes(item.topic)) { /* age means nothing for these: no error, no warning. */ }
       else if (age > max) errors.push(label + ': ' + age + ' days old; the limit for ' + item.topic + ' is ' + max + '.');
       else if (age > 1 && !SLOW_TOPICS.includes(item.topic)) warnings.push(label + ': ' + age + ' days old.');
     }
@@ -190,6 +202,8 @@ module.exports = {
   text,
   TOPICS,
   SLOW_TOPICS,
+  EXTRA_TOPICS,
+  UNDATED_TOPICS,
   VOTES,
   MAX_STORIES,
   MAX_SENTENCES,
