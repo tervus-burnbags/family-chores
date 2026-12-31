@@ -1,5 +1,12 @@
 # Task State - Family Hub
 
+## 2026-12-30: the four new digest sections won't fail tomorrow's import
+
+- **Two validation bugs fixed** in `scripts/digest/_lib.js` before the 7:00 AM 12-31 run (commit `089b940`, pushed to `origin/master`): `history`, `word` and `country` are no longer judged on `publishedAt` age (no error, no "days old" warning) because their sources carry old dates or none; `science` now sits in `SLOW_TOPICS` (7 days); and `MAX_STORIES` (20) counts news stories only, since the four extras never count against the news sections. New exported constants `EXTRA_TOPICS` and `UNDATED_TOPICS`. The format check and "publishedAt is after the digest date" still apply to every topic.
+- **Checked:** 17/17 `node --test scripts/digest/digest.test.js` (three new cases), 1/1 `firebase-config.test.js`, 7/7 `tests/digest.spec.js` on each of chromium, mobile-android and mobile-ios (run one project at a time, against the live site with the test Firebase). Today's real `digest-inbox/2026-12-30.json` still validates, and a simulated 12-31 of its 20 news items plus four extras validates with no errors (it would have been refused before).
+- **No app change:** `sw.js` stays `hub-v81`, which is what Vercel and Pages serve. `DIGEST_PROFILE.md` (gitignored) gained Prime Video in the channel line, to match `digest-inbox/channels.json`.
+- **Left alone:** a missing `publishedAt` is still a printed note (never an error), so the extras each add one harmless "no publishedAt date" line to the job log. Say the word if those should go quiet too.
+
 ## 2026-12-29: Daily Digest live; fitness corner removed
 
 - **What Travis asked:** a once-a-day news digest he can read without doom-scrolling (world, US politics, AI, NC, Charlotte, Charlotte announcements, the kids' Catholic schools, Charlotte FC, Gators, Bearcats, Bengals, plus things from his projects). Each story: a link, a summary of 5 sentences or fewer, Interested / Not interested. Remove the unused fitness feature. The Governor keeps improving the digest.
