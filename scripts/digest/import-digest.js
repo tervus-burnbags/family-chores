@@ -6,8 +6,9 @@
 //
 // Input: { "date": "YYYY-MM-DD", "items": [...], "quiet": ["bengals"] }.
 // Games today and tomorrow are added from ESPN (games.js), and stories are put in page order (TOPICS).
-// Re-running a day replaces it. Ids come from the link, so votes stay attached. A link used in the last 7 days is refused unless the
-// item has "update": true. Digests over 30 days old are removed; votes never are.
+// Re-running a day replaces it. Ids come from the link, so votes stay attached. A link used in the last 7 days is refused unless
+// the item has "update": true; that check reads digest/seen, a small record of links kept for 7 days. Only the current day's
+// stories stay on the Hub (Travis, 2026-12-30). Votes are never removed.
 
 const fs = require('fs');
 const path = require('path');
@@ -35,20 +36,26 @@ async function main() {
     process.exit(1);
   }
 
-  const ref = lib.digestRef(lib.initAdmin(), lib.resolveFamilyId(flags.family));
-  const existing = (await ref.once('value')).val() || {};
+  const admin = lib.initAdmin();
+  const familyId = lib.resolveFamilyId(flags.family);
+  const ref = lib.digestRef(admin, familyId);
+  const seenReference = lib.seenRef(admin, familyId);
+  const [existing, seenNow] = await Promise.all([
+    ref.once('value').then((s) => s.val() || {}),
+    seenReference.once('value').then((s) => s.val() || {})
+  ]);
   const day = lib.parseISODate(digest.date);
   const age = (key) => {
     const d = lib.parseISODate(key);
     return d ? Math.round((day.getTime() - d.getTime()) / 86400000) : null;
   };
 
+  // What has already been covered, from the record of links.
   const recent = new Map();
-  Object.keys(existing).forEach((key) => {
-    const a = age(key);
-    Object.values((existing[key] && existing[key].items) || {}).forEach((item) => {
-      if (a > 0 && a <= lib.REPEAT_DAYS) recent.set(lib.urlKey(item.url), key);
-    });
+  Object.values(seenNow).forEach((entry) => {
+    if (!entry || !entry.url || entry.date === digest.date) return;
+    const a = age(entry.date);
+    if (a !== null && a > 0 && a <= lib.REPEAT_DAYS) recent.set(lib.urlKey(entry.url), entry.date);
   });
   const repeats = digest.items.filter((item) => !item.update && recent.has(lib.urlKey(item.url)));
   if (repeats.length) {
@@ -77,12 +84,23 @@ async function main() {
   const old = Object.keys(existing).filter((key) => age(key) !== null && age(key) > lib.KEEP_DAYS);
   old.forEach((key) => { updates[key] = null; });
 
+  // The record of links: add today's, drop anything past SEEN_DAYS.
+  const seenUpdates = {};
+  Object.values(items).forEach((item) => {
+    seenUpdates[item.id] = { id: item.id, url: item.url, headline: item.headline, topic: item.topic, date: digest.date };
+  });
+  Object.keys(seenNow).forEach((id) => {
+    const a = seenNow[id] && seenNow[id].date ? age(seenNow[id].date) : null;
+    if (a === null || a > lib.SEEN_DAYS) seenUpdates[id] = null;
+  });
+
   const tag = dryRun ? '[dry run] ' : '';
   console.log(tag + digest.date + ': ' + stories.length + ' stories' +
     (existing[digest.date] ? ', replacing the earlier version' : '') + (old.length ? '; removing old days: ' + old.join(', ') : ''));
   Object.values(items).forEach((item) => console.log('  ' + item.id + '  ' + item.topic + '  ' + item.headline));
   if (dryRun) { console.log('Nothing was written.'); return; }
   await ref.update(updates);
+  await seenReference.update(seenUpdates);
   const saved = (await ref.child(digest.date + '/items').once('value')).val() || {};
   if (Object.keys(saved).length !== stories.length) lib.die('Read-back mismatch: ' + Object.keys(saved).length + ' saved.');
   console.log('Written and read back: ' + Object.keys(saved).length + ' stories.');

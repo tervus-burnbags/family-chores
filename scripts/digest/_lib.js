@@ -16,6 +16,7 @@ const TOPICS = [
   'world', 'us', 'talk',
   'charlotte', 'nc', 'schools', 'events',
   'ai', 'interests', 'projects', 'celebs',
+  'history', 'word', 'science', 'country',
   'games', 'sports', 'liverpool', 'gators', 'bearcats', 'bengals', 'charlottefc'
 ];
 // Topics that move slowly: a story up to SLOW_MAX_AGE days old is fine if he hasn't had it.
@@ -29,10 +30,18 @@ const MAX_HEADLINE_CHARS = 120;
 const FAST_MAX_AGE = 3;   // days; past 1 day it's a warning, past 3 an error
 const SLOW_MAX_AGE = 7;
 const REPEAT_DAYS = 7;    // a link used this recently is refused unless "update": true
-const KEEP_DAYS = 30;     // older digests are removed on import; votes never are
+// Travis, 2026-12-30: "Don't need to save the old news. One day is enough." So the Hub keeps
+// today only, and a small record of links (digest/seen) remembers what was covered, so the
+// repeat check still works without keeping the old stories around.
+const KEEP_DAYS = 0;
+const SEEN_DAYS = 7;
 
 function digestRef(admin, familyId) {
   return admin.database().ref('families/' + familyId + '/digest/days');
+}
+
+function seenRef(admin, familyId) {
+  return admin.database().ref('families/' + familyId + '/digest/seen');
 }
 
 function feedbackRef(admin, familyId) {
@@ -170,6 +179,7 @@ module.exports = {
   resolveFamilyId: events.resolveFamilyId,
   parseISODate,
   digestRef,
+  seenRef,
   feedbackRef,
   validateDigest,
   inPageOrder,
@@ -186,5 +196,6 @@ module.exports = {
   MAX_WORDS,
   MAX_MORE,
   REPEAT_DAYS,
-  KEEP_DAYS
+  KEEP_DAYS,
+  SEEN_DAYS
 };

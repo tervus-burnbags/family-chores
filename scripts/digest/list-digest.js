@@ -5,6 +5,7 @@
 //   node list-digest.js --days 14
 //
 // Prints JSON: vote totals by topic, every vote (newest first), and recent stories.
+// Only the current day's stories are kept, so "recent" comes from digest/seen, the 7-day record of links.
 
 const lib = require('./_lib');
 
@@ -13,9 +14,10 @@ async function main() {
   const days = Math.max(1, Number(flags.days) || lib.REPEAT_DAYS);
   const admin = lib.initAdmin();
   const familyId = lib.resolveFamilyId(flags.family);
-  const [digests, feedback] = await Promise.all([
+  const [digests, feedback, seen] = await Promise.all([
     lib.digestRef(admin, familyId).once('value'),
-    lib.feedbackRef(admin, familyId).once('value')
+    lib.feedbackRef(admin, familyId).once('value'),
+    lib.seenRef(admin, familyId).once('value')
   ]);
 
   const byTopic = {};
@@ -26,14 +28,14 @@ async function main() {
   votes.forEach((v) => { if (byTopic[v.topic]) byTopic[v.topic][v.vote] += 1; });
 
   const all = digests.val() || {};
-  Object.values(all).forEach((d) => Object.values((d && d.items) || {}).forEach((item) => {
-    if (byTopic[item.topic]) byTopic[item.topic].shown += 1;
-  }));
-  const recent = Object.keys(all).sort().reverse().slice(0, days).map((date) => ({
+  const covered = Object.values(seen.val() || {}).filter((e) => e && e.date);
+  covered.forEach((e) => { if (byTopic[e.topic]) byTopic[e.topic].shown += 1; });
+  const dates = Array.from(new Set(covered.map((e) => e.date))).sort().reverse().slice(0, days);
+  const recent = dates.map((date) => ({
     date,
-    quiet: all[date].quiet || [],
-    items: Object.values(all[date].items || {}).sort((a, b) => a.order - b.order)
-      .map((i) => ({ topic: i.topic, headline: i.headline, url: i.url, publishedAt: i.publishedAt }))
+    quiet: (all[date] && all[date].quiet) || [],
+    items: covered.filter((e) => e.date === date)
+      .map((e) => ({ topic: e.topic, headline: e.headline, url: e.url }))
   }));
   console.log(JSON.stringify({
     byTopic,

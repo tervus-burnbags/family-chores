@@ -48,6 +48,8 @@ Votes live outside the day record, so re-importing a day never wipes them. Diges
 
 The import puts stories in page order (the order of `TOPICS`: front page, local, tech and life, sports last) and adds one more itself, at the start of the sports part: `games`, the followed teams' games today and tomorrow, straight from ESPN (`scripts/digest/games.js`). A digest file may not contain one. Its summary has one line per game.
 
+Only the current day's stories are kept (`KEEP_DAYS = 0`). `digest/seen/{itemId}` keeps `{id, url, headline, topic, date}` for 7 days so the repeat check and `list-digest.js` still work without keeping old news. Votes are never removed.
+
 Import limits: at most 20 stories (games not counted); plain text only (no `<` or `>`); each link once per day; a link used in the last 7 days is refused unless `update` is `true`; age by `publishedAt`: world, US, AI and sports up to 3 days; events, schools, NC, Charlotte and projects up to 7.
 
 ## Topic keys and display titles
@@ -64,6 +66,10 @@ Import limits: at most 20 stories (games not counted); plain text only (no `<` o
 | `charlotte` | Charlotte |
 | `events` | Coming up in Charlotte |
 | `schools` | Catholic schools |
+| `history` | This day in history |
+| `word` | Word of the day |
+| `science` | Science |
+| `country` | Country in view |
 | `sports` | Big in sports |
 | `liverpool` | Liverpool |
 | `charlottefc` | Charlotte FC |
